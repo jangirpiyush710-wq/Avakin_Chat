@@ -1,3 +1,3 @@
 // config.js (add to .gitignore)
-export const SUPABASE_URL = 'https://hrgmiadnzrwtkoobbotb.supabase.co'
-export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhyZ21pYWRuenJ3dGtvb2Jib3RiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MjQ2MzAsImV4cCI6MjA5MTQwMDYzMH0.vD8zU4x-8HdDoB5_nnqrFSTDZZvdZaGCbyEa5DH2opg'
+export const SUPABASE_URL = 'YOUR SUPABASE URL'
+export const SUPABASE_ANON_KEY = 'YOUR ANON KEY'
