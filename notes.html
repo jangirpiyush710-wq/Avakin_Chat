@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultX Pro — Smart Notes & Password Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ========== BASE VARIABLES ========== */
+        :root {
+            --bg-primary: #0a0a14;
+            --bg-secondary: #111122;
+            --bg-tertiary: #1a1a30;
+            --bg-card: #15152a;
+            --bg-hover: #1e1e38;
+            --text-primary: #f0f0fa;
+            --text-secondary: #b0b0c8;
+            --text-muted: #6e6e88;
+            --accent: #6c5ce7;
+            --accent-light: #a78bfa;
+            --accent-glow: rgba(108, 92, 231, 0.25);
+            --accent-gradient: linear-gradient(135deg, #6c5ce7, #a78bfa);
+            --danger: #ff4757;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --border: #252540;
+            --border-light: #353560;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+            --shadow: 0 8px 32px rgba(0,0,0,0.3);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+            --radius-xl: 20px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: 0.15s ease;
+            --transition-smooth: 0.5s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width:5px; height:5px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:var(--border-light); border-radius:10px; }
+
+        /* ========== LOGIN OVERLAY ========== */
+        #loginRequiredOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        #loginRequiredOverlay.active {
+            display: flex;
+        }
+
+        .login-overlay-card {
+            max-width: 420px;
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            text-align: center;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        .login-overlay-card .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .login-overlay-card h2 {
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 12px;
+            font-size: 1.8rem;
+        }
+
+        .login-overlay-card p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .login-overlay-card .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .login-overlay-card .btn-row .btn {
+            padding: 14px 32px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .login-overlay-card .footnote {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 20px;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.9) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+                /* ========== THEME CLASSES ========== */
+        body.theme-light {
+            --bg-primary: #f0f4ff;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e8edf5;
+            --bg-card: #ffffff;
+            --bg-hover: #f5f6fa;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a60;
+            --text-muted: #8a8aa0;
+            --accent: #6c5ce7;
+            --accent-light: #8b7cf0;
+            --accent-gradient: linear-gradient(135deg, #6c5ce7, #8b7cf0);
+            --border: #d5d7e0;
+            --border-light: #c0c4d0;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow: 0 8px 24px rgba(0,0,0,0.08);
+            --shadow-lg: 0 16px 48px rgba(0,0,0,0.12);
+        }
+
+        body.theme-ocean {
+            --bg-primary: #0a1628;
+            --bg-secondary: #0f1f38;
+            --bg-tertiary: #152a48;
+            --bg-card: #12243a;
+            --bg-hover: #1a3050;
+            --text-primary: #e3f0fd;
+            --text-secondary: #90c8f8;
+            --text-muted: #5a80a8;
+            --accent: #00b4d8;
+            --accent-light: #48cae4;
+            --accent-gradient: linear-gradient(135deg, #00b4d8, #48cae4);
+            --accent-glow: rgba(0,180,216,0.25);
+            --border: #1a3050;
+            --border-light: #234060;
+        }
+
+        body.theme-forest {
+            --bg-primary: #0a1a0a;
+            --bg-secondary: #0f220f;
+            --bg-tertiary: #152e15;
+            --bg-card: #122812;
+            --bg-hover: #1a341a;
+            --text-primary: #e8f5e8;
+            --text-secondary: #a5d6a5;
+            --text-muted: #5a8a5a;
+            --accent: #4caf50;
+            --accent-light: #81c784;
+            --accent-gradient: linear-gradient(135deg, #4caf50, #81c784);
+            --accent-glow: rgba(76,175,80,0.25);
+            --border: #1a301a;
+            --border-light: #234023;
+        }
+
+        body.theme-sunset {
+            --bg-primary: #1a0f0f;
+            --bg-secondary: #251818;
+            --bg-tertiary: #302020;
+            --bg-card: #281c1c;
+            --bg-hover: #352525;
+            --text-primary: #fce4e4;
+            --text-secondary: #f0a0a0;
+            --text-muted: #a07070;
+            --accent: #ff6b6b;
+            --accent-light: #ff8e8e;
+            --accent-gradient: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            --accent-glow: rgba(255,107,107,0.25);
+            --border: #3a2020;
+            --border-light: #482828;
+        }
+
+        body.theme-cyberpunk {
+            --bg-primary: #0d0221;
+            --bg-secondary: #15052e;
+            --bg-tertiary: #1f0840;
+            --bg-card: #180636;
+            --bg-hover: #220a48;
+            --text-primary: #e8d5ff;
+            --text-secondary: #c0a0f0;
+            --text-muted: #8060a8;
+            --accent: #ff00ff;
+            --accent-light: #ff55ff;
+            --accent-gradient: linear-gradient(135deg, #ff00ff, #00ffff);
+            --accent-glow: rgba(255,0,255,0.3);
+            --border: #2a1050;
+            --border-light: #3a1860;
+        }
+
+        body.theme-purple {
+            --bg-primary: #0d0d1a;
+            --bg-secondary: #15152a;
+            --bg-tertiary: #1a1a35;
+            --bg-card: #12122a;
+            --bg-hover: #1e1e40;
+            --text-primary: #f0ecff;
+            --text-secondary: #c0b8e8;
+            --text-muted: #7a70a0;
+            --accent: #7c5cf0;
+            --accent-light: #a88cf5;
+            --accent-gradient: linear-gradient(135deg, #7c5cf0, #a88cf5);
+            --accent-glow: rgba(108,92,231,0.25);
+            --border: #252545;
+            --border-light: #353560;
+        }
+
+        /* ========== APP LAYOUT ========== */
+        .app-layout { display:flex; min-height:100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width:270px; min-width:270px;
+            background:var(--bg-secondary);
+            border-right:1px solid var(--border);
+            display:flex; flex-direction:column;
+            position:fixed; top:0; left:0; bottom:0;
+            z-index:100; transition:transform var(--transition);
+            backdrop-filter:blur(10px);
+        }
+        .sidebar-brand {
+            padding:28px 24px 20px;
+            border-bottom:1px solid var(--border);
+        }
+        .sidebar-logo {
+            display:flex; align-items:center; gap:10px;
+            font-family:'Outfit', sans-serif;
+            font-size:1.5rem; font-weight:800;
+            letter-spacing:-0.5px;
+            background:var(--accent-gradient);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            background-clip:text;
+        }
+        .sidebar-logo .logo-icon {
+            width:38px; height:38px;
+            background:var(--accent-gradient);
+            border-radius:var(--radius-md);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.2rem; -webkit-text-fill-color:white;
+            box-shadow:var(--shadow-glow);
+        }
+        .sidebar-version {
+            font-size:0.7rem; color:var(--text-muted);
+            margin-top:4px; font-weight:500; letter-spacing:0.5px;
+            text-transform:uppercase;
+        }
+        .sidebar-nav { flex:1; padding:16px 12px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+        .nav-section { margin-top:16px; }
+        .nav-section:first-child { margin-top:0; }
+        .nav-section-title {
+            font-size:0.68rem; font-weight:700; text-transform:uppercase;
+            letter-spacing:1.2px; color:var(--text-muted);
+            padding:0 16px; margin-bottom:6px;
+        }
+        .nav-item {
+            display:flex; align-items:center; gap:12px;
+            padding:11px 16px; border-radius:var(--radius-md);
+            cursor:pointer; transition:all var(--transition-fast);
+            color:var(--text-secondary); font-weight:500; font-size:0.88rem;
+            border:none; background:transparent; width:100%;
+            text-align:left; font-family:'Inter', sans-serif;
+            position:relative;
+        }
+        .nav-item:hover { background:var(--bg-hover); color:var(--text-primary); }
+        .nav-item.active {
+            background:var(--accent);
+            color:#ffffff;
+            box-shadow:0 4px 16px var(--accent-glow);
+            font-weight:600;
+        }
+        .nav-item i { width:20px; text-align:center; font-size:1rem; }
+        .nav-item .nav-icon-container {
+            width:32px; height:32px; border-radius:var(--radius-sm);
+            display:flex; align-items:center; justify-content:center;
+            background:var(--bg-tertiary); font-size:0.85rem;
+            transition:all var(--transition-fast);
+        }
+        .nav-item.active .nav-icon-container { background:rgba(255,255,255,0.2); }
+        .nav-badge {
+            margin-left:auto; background:var(--accent);
+            color:#fff; font-size:0.68rem; font-weight:700;
+            padding:2px 9px; border-radius:20px; min-width:22px;
+            text-align:center; letter-spacing:0.3px;
+        }
+        .nav-item.active .nav-badge { background:rgba(255,255,255,0.3); }
+        .sidebar-footer { padding:12px; border-top:1px solid var(--border); }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex:1; margin-left:270px; padding:36px 40px;
+            min-height:100vh; transition:margin-left var(--transition);
+            width:calc(100% - 270px);
+        }
+        .content-header {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:36px; flex-wrap:wrap; gap:16px;
+        }
+        .content-header-left h1 {
+            font-family:'Outfit', sans-serif;
+            font-size:2.2rem; font-weight:800;
+            letter-spacing:-0.8px; margin-bottom:4px;
+        }
+        .content-header-left .subtitle {
+            color:var(--text-muted); font-size:0.9rem; font-weight:400;
+        }
+        .header-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+        /* BUTTONS */
+        .btn {
+            padding:11px 22px; border-radius:var(--radius-md);
+            font-family:'Inter', sans-serif; font-size:0.88rem; font-weight:600;
+            cursor:pointer; border:none; transition:all var(--transition-fast);
+            display:inline-flex; align-items:center; gap:8px;
+            letter-spacing:0.2px; white-space:nowrap;
+            position:relative; overflow:hidden;
+        }
+        .btn::after {
+            content:''; position:absolute; inset:0;
+            background:rgba(255,255,255,0.1); opacity:0; transition:opacity var(--transition-fast);
+        }
+        .btn:hover::after { opacity:1; }
+        .btn:active { transform:scale(0.97); }
+        .btn-primary {
+            background:var(--accent-gradient);
+            color:#fff; box-shadow:0 4px 20px var(--accent-glow);
+        }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px var(--accent-glow); }
+        .btn-outline {
+            background:transparent; border:2px solid var(--border);
+            color:var(--text-primary);
+        }
+        .btn-outline:hover { border-color:var(--accent); background:var(--bg-hover); }
+        .btn-danger { background:var(--danger); color:#fff; }
+        .btn-danger:hover { background:var(--danger); transform:translateY(-2px); }
+        .btn-success { background:var(--success); color:#000; font-weight:700; }
+        .btn-sm { padding:7px 14px; font-size:0.78rem; border-radius:var(--radius-sm); }
+        .btn-lg { padding:14px 28px; font-size:1rem; border-radius:var(--radius-lg); }
+
+        /* STATS BAR */
+        .stats-bar {
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+            gap:16px; margin-bottom:28px;
+        }
+        .stat-card {
+            background:var(--bg-card); border:1px solid var(--border);
+            border-radius:var(--radius-lg); padding:20px 24px;
+            display:flex; align-items:center; gap:16px;
+            transition:all var(--transition);
+        }
+        .stat-card:hover { border-color:var(--accent); box-shadow:var(--shadow-sm); transform:translateY(-2px); }
+        .stat-icon {
+            width:50px; height:50px; border-radius:var(--radius-md);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.4rem;
+        }
+        .stat-icon.notes-icon { background:rgba(108,92,231,0.15); color:var(--accent); }
+        .stat-icon.passwords-icon { background:rgba(255,107,107,0.15); color:#ff6b6b; }
+        .stat-icon.websites-icon { background:rgba(46,213,115,0.15); color:var(--success); }
+        .stat-info h3 { font-size:1.6rem; font-weight:800; letter-spacing:-0.5px; }
+        .stat-info p { font-size:0.78rem; color:var(--text-muted); font-weight:500; }
+
+        /* SEARCH */
+        .search-container { margin-bottom:28px; }
+        .search-wrapper {
+            display:flex; align-items:center; gap:12px;
+            background:var(--bg-card); border:2px solid var(--border);
+            border-radius:var(--radius-lg); padding:4px 8px 4px 20px;
+            transition:all var(--transition);
+        }
+        .search-wrapper:focus-within {
+            border-color:var(--accent);
+            box-shadow:0 0 0 4px var(--accent-glow);
+        }
+        .search-wrapper i { color:var(--text-muted); font-size:1rem; }
+        .search-wrapper input {
+            flex:1; padding:12px 0; border:none; background:transparent;
+            color:var(--text-primary); font-family:'Inter', sans-serif;
+            font-size:0.95rem; outline:none;
+        }
+        .search-wrapper input::placeholder { color:var(--text-muted); }
+        .search-shortcut {
+            font-size:0.7rem; color:var(--text-muted);
+            background:var(--bg-tertiary); padding:4px 10px;
+            border-radius:6px; font-weight:600; letter-spacing:0.5px;
+        }
+
+        /* FILTER TAGS */
+        .filter-tags { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+        .filter-tag {
+            padding:7px 16px; border-radius:20px; font-size:0.8rem;
+            font-weight:600; cursor:pointer; border:2px solid var(--border);
+            background:transparent; color:var(--text-secondary);
+            transition:all var(--transition-fast); font-family:'Inter', sans-serif;
+        }
+        .filter-tag:hover { border-color:var(--accent); color:var(--text-primary); }
+        .filter-tag.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+        /* CARDS GRID */
+        .cards-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(350px, 1fr));
+            gap:20px;
+        }
+        .card {
+            background:var(--bg-card); border:1px solid var(--border);
+            border-radius:var(--radius-lg); padding:24px;
+            transition:all var(--transition); cursor:pointer;
+            position:relative; overflow:hidden;
+            animation:cardAppear 0.4s ease backwards;
+        }
+        @keyframes cardAppear {
+            from { opacity:0; transform:translateY(20px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+        .card:hover {
+            border-color:var(--accent);
+            box-shadow:var(--shadow);
+            transform:translateY(-4px);
+        }
+        .card-accent-bar {
+            position:absolute; top:0; left:0; width:100%; height:3px;
+            background:var(--accent-gradient); opacity:0;
+            transition:opacity var(--transition);
+        }
+        .card:hover .card-accent-bar { opacity:1; }
+        .card-header { display:flex; align-items:flex-start; gap:14px; margin-bottom:16px; }
+        .card-avatar {
+            width:44px; height:44px; border-radius:var(--radius-md);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.2rem; flex-shrink:0;
+        }
+        .card-avatar.note-avatar { background:rgba(108,92,231,0.12); color:var(--accent); }
+        .card-avatar.pw-avatar { background:rgba(255,107,107,0.12); color:#ff6b6b; }
+        .card-title-area { flex:1; min-width:0; }
+        .card-title {
+            font-weight:700; font-size:1.05rem;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        .card-domain {
+            font-size:0.75rem; color:var(--text-muted);
+            display:flex; align-items:center; gap:4px;
+        }
+        .card-body { margin-bottom:16px; }
+        .card-preview {
+            font-size:0.82rem; color:var(--text-secondary);
+            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+            overflow:hidden; line-height:1.5;
+        }
+        .card-masked-pw {
+            font-family:'JetBrains Mono', monospace;
+            font-size:0.8rem; color:var(--text-muted);
+            letter-spacing:3px;
+        }
+        .card-meta {
+            display:flex; gap:16px; font-size:0.72rem;
+            color:var(--text-muted); flex-wrap:wrap;
+        }
+        .card-meta span { display:flex; align-items:center; gap:4px; }
+        .card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+        .card-tag {
+            padding:3px 10px; border-radius:6px; font-size:0.68rem;
+            font-weight:600; background:var(--bg-tertiary); color:var(--text-secondary);
+        }
+        .card-actions {
+            display:flex; gap:6px; margin-top:16px; flex-wrap:wrap;
+            padding-top:16px; border-top:1px solid var(--border);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align:center; padding:80px 20px; color:var(--text-muted);
+            grid-column:1/-1;
+        }
+        .empty-state .empty-icon {
+            font-size:5rem; margin-bottom:20px; opacity:0.3;
+            animation:float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,100% { transform:translateY(0); }
+            50% { transform:translateY(-15px); }
+        }
+        .empty-state h3 { font-size:1.4rem; margin-bottom:8px; color:var(--text-secondary); font-family:'Outfit', sans-serif; }
+        .empty-state p { font-size:0.9rem; max-width:400px; margin:0 auto 20px; }
+
+        /* MODAL */
+        .modal-overlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.6); z-index:1000;
+            justify-content:center; align-items:center;
+            padding:20px; backdrop-filter:blur(6px);
+        }
+        .modal-overlay.active { display:flex; }
+        .modal {
+            background:var(--bg-secondary); border:1px solid var(--border);
+            border-radius:var(--radius-xl); padding:36px; width:100%;
+            max-width:580px; max-height:85vh; overflow-y:auto;
+            box-shadow:var(--shadow-lg);
+            animation:modalSlideIn 0.35s cubic-bezier(0.25,0.8,0.25,1.2);
+        }
+        .modal-header {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:28px;
+        }
+        .modal-header h2 {
+            font-family:'Outfit', sans-serif; font-size:1.5rem; font-weight:700;
+            display:flex; align-items:center; gap:10px;
+        }
+        .modal-close {
+            width:36px; height:36px; border-radius:50%;
+            border:1px solid var(--border); background:var(--bg-tertiary);
+            color:var(--text-secondary); cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            transition:all var(--transition-fast); font-size:1rem;
+        }
+        .modal-close:hover { background:var(--danger); color:#fff; border-color:var(--danger); }
+        .form-section { margin-bottom:20px; }
+        .form-label {
+            display:flex; align-items:center; gap:6px;
+            font-size:0.78rem; font-weight:700; margin-bottom:7px;
+            color:var(--text-secondary); text-transform:uppercase;
+            letter-spacing:0.6px;
+        }
+        .form-label .required { color:var(--danger); }
+        .form-input, .form-textarea, .form-select {
+            width:100%; padding:13px 16px; border-radius:var(--radius-md);
+            border:2px solid var(--border); background:var(--bg-tertiary);
+            color:var(--text-primary); font-family:'Inter', sans-serif;
+            font-size:0.93rem; transition:all var(--transition-fast);
+            outline:none; resize:vertical;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            border-color:var(--accent);
+            box-shadow:0 0 0 4px var(--accent-glow);
+        }
+        .form-textarea { min-height:120px; font-family:'JetBrains Mono', monospace; font-size:0.82rem; line-height:1.7; }
+        .form-select { cursor:pointer; }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .password-field-wrapper { position:relative; }
+        .password-field-wrapper .form-input { padding-right:48px; }
+        .password-reveal {
+            position:absolute; right:8px; top:50%; transform:translateY(-50%);
+            background:none; border:none; color:var(--text-muted);
+            cursor:pointer; padding:8px; font-size:1rem;
+            transition:color var(--transition-fast); z-index:2;
+        }
+        .password-reveal:hover { color:var(--text-primary); }
+        .strength-meter { height:5px; border-radius:3px; margin-top:8px; background:var(--border); overflow:hidden; }
+        .strength-fill { height:100%; border-radius:3px; transition:all 0.5s ease; width:0%; }
+        .strength-label { font-size:0.7rem; margin-top:4px; font-weight:600; color:var(--text-muted); }
+        .modal-footer { display:flex; gap:12px; justify-content:flex-end; margin-top:28px; flex-wrap:wrap; }
+
+        /* CONFIRM DIALOG */
+        .confirm-overlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.7); z-index:2000;
+            justify-content:center; align-items:center; padding:20px;
+        }
+        .confirm-overlay.active { display:flex; }
+        .confirm-box {
+            background:var(--bg-secondary); border:1px solid var(--border);
+            border-radius:var(--radius-xl); padding:32px; max-width:440px;
+            width:100%; text-align:center; box-shadow:var(--shadow-lg);
+            animation:modalSlideIn 0.3s ease;
+        }
+        .confirm-box .confirm-icon { font-size:3rem; margin-bottom:16px; }
+        .confirm-box h3 { font-family:'Outfit', sans-serif; margin-bottom:8px; }
+        .confirm-box p { color:var(--text-secondary); margin-bottom:24px; font-size:0.9rem; }
+
+        /* TOAST */
+        .toast-container {
+            position:fixed; bottom:28px; right:28px; z-index:9999;
+            display:flex; flex-direction:column-reverse; gap:10px;
+            pointer-events:none;
+        }
+        .toast {
+            padding:14px 22px; border-radius:var(--radius-md);
+            font-weight:600; font-size:0.85rem;
+            animation:toastSlide 0.5s cubic-bezier(0.25,0.8,0.25,1.2);
+            box-shadow:var(--shadow-lg); max-width:420px;
+            display:flex; align-items:center; gap:10px;
+            pointer-events:all; border:1px solid;
+            backdrop-filter:blur(10px);
+        }
+        .toast-success { background:rgba(46,213,115,0.15); color:var(--success); border-color:rgba(46,213,115,0.3); }
+        .toast-error { background:rgba(255,71,87,0.15); color:var(--danger); border-color:rgba(255,71,87,0.3); }
+        .toast-warning { background:rgba(255,165,2,0.15); color:var(--warning); border-color:rgba(255,165,2,0.3); }
+        .toast-info { background:var(--bg-card); color:var(--text-primary); border-color:var(--accent); }
+        @keyframes toastSlide {
+            from { opacity:0; transform:translateX(120px) scale(0.9); }
+            to { opacity:1; transform:translateX(0) scale(1); }
+        }
+
+        /* THEME GRID */
+        .theme-grid {
+            display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+            gap:16px; max-width:700px;
+        }
+        .theme-card {
+            aspect-ratio:1.2; border-radius:var(--radius-lg);
+            cursor:pointer; border:3px solid transparent;
+            transition:all var(--transition-smooth);
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+            gap:10px; padding:20px; text-align:center;
+            position:relative; overflow:hidden;
+        }
+        .theme-card:hover { transform:scale(1.05); }
+        .theme-card.active {
+            border-color:var(--accent);
+            box-shadow:0 0 30px var(--accent-glow);
+        }
+        .theme-card .theme-icon { font-size:2rem; }
+        .theme-card .theme-name { font-weight:700; font-size:0.85rem; }
+        .theme-card .theme-check {
+            position:absolute; top:10px; right:12px;
+            color:var(--accent); font-size:1.1rem; opacity:0;
+            transition:opacity var(--transition-fast);
+        }
+        .theme-card.active .theme-check { opacity:1; }
+
+        /* RESPONSIVE */
+        @media (max-width:1024px) {
+            .cards-grid { grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+            .content-header-left h1 { font-size:1.8rem; }
+            .form-row { grid-template-columns:1fr; }
+        }
+        @media (max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); box-shadow:var(--shadow-lg); }
+            .main-content { margin-left:0; width:100%; padding:20px 16px; }
+            .cards-grid { grid-template-columns:1fr; }
+            .stats-bar { grid-template-columns:repeat(2, 1fr); }
+            .header-actions { width:100%; }
+            .header-actions .btn { flex:1; justify-content:center; }
+            .modal { padding:24px; margin:8px; }
+            .content-header { flex-direction:column; align-items:flex-start; }
+            .login-overlay-card .btn-row .btn { min-width:100%; }
+        }
+        .mobile-menu-btn {
+            display:none; position:fixed; top:16px; left:16px; z-index:200;
+            width:42px; height:42px; border-radius:50%;
+            background:var(--bg-card); border:1px solid var(--border);
+            color:var(--text-primary); cursor:pointer;
+            align-items:center; justify-content:center;
+            box-shadow:var(--shadow-sm);
+        }
+        @media (max-width:768px) { .mobile-menu-btn { display:flex; } 
+    }
+
+    </style>
+</head>
+<body>
+
+    <!-- ========== LOGIN REQUIRED OVERLAY ========== -->
+    <div id="loginRequiredOverlay">
+        <div class="login-overlay-card">
+            <div class="lock-icon">🔐</div>
+            <h2>Login Required</h2>
+            <p>Please login to Avakin Universe to access your secure vault and cloud sync.</p>
+            <div class="btn-row">
+                <button onclick="window.location.href='index.html'" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Go to Login
+                </button>
+                <button onclick="window.location.href='phone.html'" class="btn btn-outline">
+                    <i class="fas fa-phone"></i> Phone Home
+                </button>
+            </div>
+            <div class="footnote">Your data stays safe and encrypted</div>
+        </div>
+    </div>
+
+    <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="app-layout" id="appLayout" style="display:none;">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <span class="logo-icon">🔐</span>
+                    VaultX Pro
+                </div>
+                <div class="sidebar-version">v3.0 • Cloud Sync</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+                        <span class="nav-icon-container"><i class="fas fa-th-large"></i></span>
+                        Dashboard
+                    </button>
+                    <button class="nav-item" data-page="notes" onclick="navigate('notes', this)">
+                        <span class="nav-icon-container"><i class="fas fa-sticky-note"></i></span>
+                        Notes
+                        <span class="nav-badge" id="notesBadge">0</span>
+                    </button>
+                    <button class="nav-item" data-page="passwords" onclick="navigate('passwords', this)">
+                        <span class="nav-icon-container"><i class="fas fa-key"></i></span>
+                        Passwords
+                        <span class="nav-badge" id="passwordsBadge">0</span>
+                    </button>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Tools</div>
+                    <button class="nav-item" data-page="generator" onclick="navigate('generator', this)">
+                        <span class="nav-icon-container"><i class="fas fa-dice"></i></span>
+                        Password Generator
+                    </button>
+                    <button class="nav-item" data-page="themes" onclick="navigate('themes', this)">
+                        <span class="nav-icon-container"><i class="fas fa-palette"></i></span>
+                        Themes
+                    </button>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Data</div>
+                    <button class="nav-item" onclick="syncToCloud()">
+                        <span class="nav-icon-container"><i class="fas fa-cloud-upload-alt"></i></span>
+                        Sync to Cloud
+                    </button>
+                    <button class="nav-item" onclick="syncFromCloud()">
+                        <span class="nav-icon-container"><i class="fas fa-cloud-download-alt"></i></span>
+                        Sync from Cloud
+                    </button>
+                    <button class="nav-item" onclick="exportAll()">
+                        <span class="nav-icon-container"><i class="fas fa-download"></i></span>
+                        Export Backup
+                    </button>
+                    <button class="nav-item" onclick="importAll()">
+                        <span class="nav-icon-container"><i class="fas fa-upload"></i></span>
+                        Import Backup
+                    </button>
+                    <button class="nav-item" onclick="clearEverything()">
+                        <span class="nav-icon-container"><i class="fas fa-trash-alt"></i></span>
+                        Clear All Data
+                    </button>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;padding:8px;">
+                    <div id="syncStatus"><i class="fas fa-info-circle"></i> Ready</div>
+                    <div style="margin-top:4px;font-size:0.6rem;" id="userDisplay">Not logged in</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="mainContent">
+            <!-- DASHBOARD -->
+            <div class="page" id="page-dashboard">
+                <div class="content-header">
+                    <div class="content-header-left">
+                        <h1>📊 Dashboard</h1>
+                        <p class="subtitle">Overview of your secure vault</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openNoteModal()"><i class="fas fa-plus"></i> New Note</button>
+                        <button class="btn btn-outline" onclick="openPasswordModal()"><i class="fas fa-plus"></i> New Password</button>
+                    </div>
+                </div>
+                <div class="stats-bar" id="statsBar"></div>
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchDashboard" placeholder="Search everything..." oninput="renderDashboard()">
+                        <span class="search-shortcut">⌘K</span>
+                    </div>
+                </div>
+                <div class="cards-grid" id="dashboardGrid"></div>
+                <div class="empty-state" id="dashboardEmpty" style="display:none;">
+                    <div class="empty-icon">📭</div>
+                    <h3>Your vault is empty</h3>
+                    <p>Start by adding your first note or saving a website password</p>
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="openNoteModal()"><i class="fas fa-plus"></i> Create Note</button>
+                        <button class="btn btn-outline" onclick="openPasswordModal()"><i class="fas fa-plus"></i> Save Password</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTES PAGE -->
+            <div class="page" id="page-notes" style="display:none;">
+                <div class="content-header">
+                    <div class="content-header-left">
+                        <h1>📝 Notes</h1>
+                        <p class="subtitle" id="notesSubtitle">0 notes saved</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openNoteModal()"><i class="fas fa-plus"></i> New Note</button>
+                </div>
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchNotes" placeholder="Search notes..." oninput="renderNotes()">
+                    </div>
+                </div>
+                <div class="filter-tags" id="noteFilterTags"></div>
+                <div class="cards-grid" id="notesGrid"></div>
+                <div class="empty-state" id="notesEmpty" style="display:none;">
+                    <div class="empty-icon">📝</div>
+                    <h3>No notes yet</h3>
+                    <p>Jot down your thoughts, ideas, and important information</p>
+                    <button class="btn btn-primary" onclick="openNoteModal()"><i class="fas fa-plus"></i> Create Note</button>
+                </div>
+            </div>
+
+            <!-- PASSWORDS PAGE -->
+            <div class="page" id="page-passwords" style="display:none;">
+                <div class="content-header">
+                    <div class="content-header-left">
+                        <h1>🔑 Passwords</h1>
+                        <p class="subtitle" id="passwordsSubtitle">0 passwords saved</p>
+                    </div>
+                    <button class="btn btn-primary" style="background:var(--danger);" onclick="openPasswordModal()"><i class="fas fa-plus"></i> New Password</button>
+                </div>
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchPasswords" placeholder="Search passwords..." oninput="renderPasswords()">
+                    </div>
+                </div>
+                <div class="cards-grid" id="passwordsGrid"></div>
+                <div class="empty-state" id="passwordsEmpty" style="display:none;">
+                    <div class="empty-icon">🔒</div>
+                    <h3>No passwords saved</h3>
+                    <p>Store your website credentials securely</p>
+                    <button class="btn btn-primary" style="background:var(--danger);" onclick="openPasswordModal()"><i class="fas fa-plus"></i> Save Password</button>
+                </div>
+            </div>
+
+            <!-- GENERATOR PAGE -->
+            <div class="page" id="page-generator" style="display:none;">
+                <div class="content-header">
+                    <div class="content-header-left">
+                        <h1>🎲 Password Generator</h1>
+                        <p class="subtitle">Generate ultra-secure passwords</p>
+                    </div>
+                </div>
+                <div style="max-width:600px;">
+                    <div class="form-section">
+                        <label class="form-label">Generated Password</label>
+                        <div class="password-field-wrapper">
+                            <input type="text" class="form-input" id="generatedPassword" readonly style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;letter-spacing:1px;">
+                            <button class="password-reveal" onclick="copyGenerated()"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label">Length: <span id="lengthValue">20</span></label>
+                        <input type="range" min="8" max="64" value="20" class="form-input" style="padding:0;height:6px;cursor:pointer;" oninput="updateLength(this.value)">
+                    </div>
+                    <div class="form-row" style="grid-template-columns:repeat(4, 1fr);">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" checked onchange="generateNewPassword()"> Uppercase
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" checked onchange="generateNewPassword()"> Lowercase
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" checked onchange="generateNewPassword()"> Numbers
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" checked onchange="generateNewPassword()"> Symbols
+                        </label>
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:10px;">
+                        <button class="btn btn-primary btn-lg" onclick="generateNewPassword()"><i class="fas fa-dice"></i> Generate</button>
+                        <button class="btn btn-outline btn-lg" onclick="copyGenerated()"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THEMES PAGE -->
+            <div class="page" id="page-themes" style="display:none;">
+                <div class="content-header">
+                    <div class="content-header-left">
+                        <h1>🎨 Themes</h1>
+                        <p class="subtitle">Customize your experience</p>
+                    </div>
+                </div>
+                <div class="theme-grid" id="themeGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="noteModalTitle">📝 New Note</h2>
+                <button class="modal-close" onclick="closeNoteModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-section">
+                <label class="form-label">Title <span class="required">*</span></label>
+                <input type="text" class="form-input" id="noteTitle" placeholder="Enter note title..." maxlength="120">
+            </div>
+            <div class="form-row">
+                <div class="form-section">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="noteCategory">
+                        <option value="">No category</option>
+                        <option value="Work">💼 Work</option>
+                        <option value="Personal">👤 Personal</option>
+                        <option value="Ideas">💡 Ideas</option>
+                        <option value="Tasks">✅ Tasks</option>
+                        <option value="Code">💻 Code</option>
+                        <option value="Finance">💰 Finance</option>
+                        <option value="Health">🏥 Health</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                <div class="form-section">
+                    <label class="form-label">Color Tag</label>
+                    <select class="form-select" id="noteColor">
+                        <option value="">Default</option>
+                        <option value="purple">🟣 Purple</option>
+                        <option value="blue">🔵 Blue</option>
+                        <option value="green">🟢 Green</option>
+                        <option value="red">🔴 Red</option>
+                        <option value="orange">🟠 Orange</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-section">
+                <label class="form-label">Content</label>
+                <textarea class="form-textarea" id="noteContent" placeholder="Write your note here..." rows="6"></textarea>
+            </div>
+            <input type="hidden" id="noteEditId">
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeNoteModal()">Cancel</button>
+                <button class="btn btn-primary btn-lg" onclick="saveNote()"><i class="fas fa-save"></i> Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="passwordModalTitle">🔑 New Password</h2>
+                <button class="modal-close" onclick="closePasswordModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-section">
+                <label class="form-label">Website / Service <span class="required">*</span></label>
+                <input type="text" class="form-input" id="pwSite" placeholder="e.g., Google, GitHub" maxlength="100">
+            </div>
+            <div class="form-section">
+                <label class="form-label">Website URL</label>
+                <input type="url" class="form-input" id="pwUrl" placeholder="https://example.com/login">
+            </div>
+            <div class="form-row">
+                <div class="form-section">
+                    <label class="form-label">Username / Email <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="pwUsername" placeholder="your@email.com" maxlength="100">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">Password <span class="required">*</span></label>
+                    <div class="password-field-wrapper">
+                        <input type="password" class="form-input" id="pwPassword" placeholder="Enter password" oninput="updateStrength()">
+                        <button class="password-reveal" onclick="togglePwVisibility()"><i class="far fa-eye" id="pwToggleIcon"></i></button>
+                    </div>
+                    <div class="strength-meter"><div class="strength-fill" id="strengthFill"></div></div>
+                    <div class="strength-label" id="strengthLabel"></div>
+                </div>
+            </div>
+            <div class="form-section">
+                <label class="form-label">Notes</label>
+                <input type="text" class="form-input" id="pwNotes" placeholder="Security question, 2FA backup, etc." maxlength="200">
+            </div>
+            <input type="hidden" id="pwEditId">
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="generateAndFill()"><i class="fas fa-dice"></i> Generate</button>
+                <button class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
+                <button class="btn btn-primary btn-lg" onclick="savePassword()"><i class="fas fa-save"></i> Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-box">
+            <div class="confirm-icon" id="confirmIcon">⚠️</div>
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage">Are you sure you want to proceed?</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="resolveConfirm(false)">Cancel</button>
+                <button class="btn btn-danger" id="confirmDangerBtn" onclick="resolveConfirm(true)">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" style="display:none;" accept=".json" onchange="handleImport(event)">
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { createClient } from '@supabase/supabase-js';
+        import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ==================== STATE ====================
+        let isLoggedIn = false;
+        let currentUser = null;
+        let syncInProgress = false;
+        const DB_KEY = 'vaultx_pro_db';
+        let db = { notes: [], passwords: [], settings: { theme: 'purple' } };
+        let currentPage = 'dashboard';
+        let confirmResolver = null;
+        let activeFilter = 'all';
+
+        // ==================== HELPERS ====================
+        function getStoredUser() {
+            const stored = localStorage.getItem('avakinLoggedInUser');
+            if (stored) {
+                try { return JSON.parse(stored); } catch (e) { return null; }
+            }
+            return null;
+        }
+
+        function checkLogin() {
+            const user = getStoredUser();
+            if (user && user.id && user.username) {
+                isLoggedIn = true;
+                currentUser = user;
+                return true;
+            }
+            isLoggedIn = false;
+            currentUser = null;
+            return false;
+        }
+
+        function loadDB() {
+            const raw = localStorage.getItem(DB_KEY);
+            if (raw) {
+                try {
+                    db = JSON.parse(raw);
+                    if (!db.settings) db.settings = { theme: 'purple' };
+                    if (!Array.isArray(db.notes)) db.notes = [];
+                    if (!Array.isArray(db.passwords)) db.passwords = [];
+                } catch (e) { resetDB(); }
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            updateBadges();
+        }
+
+        function resetDB() {
+            db = { notes: [], passwords: [], settings: { theme: 'purple' } };
+        }
+
+        function uid(prefix) { return prefix + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8); }
+
+        function updateBadges() {
+            const nb = document.getElementById('notesBadge');
+            const pb = document.getElementById('passwordsBadge');
+            if (nb) nb.textContent = db.notes.length;
+            if (pb) pb.textContent = db.passwords.length;
+            const ns = document.getElementById('notesSubtitle');
+            const ps = document.getElementById('passwordsSubtitle');
+            if (ns) ns.textContent = db.notes.length + ' notes saved';
+            if (ps) ps.textContent = db.passwords.length + ' passwords saved';
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'toast toast-' + type;
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            t.textContent = (icons[type] || '') + ' ' + msg;
+            container.appendChild(t);
+            setTimeout(() => {
+                t.style.opacity = '0';
+                t.style.transform = 'translateX(120px)';
+                t.style.transition = 'all 0.4s ease';
+                setTimeout(() => t.remove(), 400);
+            }, 3500);
+        }
+
+        function updateSyncStatus(text, type = 'info') {
+            const el = document.getElementById('syncStatus');
+            if (!el) return;
+            const icons = { info: 'fa-info-circle', success: 'fa-check-circle', error: 'fa-exclamation-circle',
+                loading: 'fa-spinner fa-spin' };
+            el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${text}`;
+            el.style.color = type === 'success' ? '#2ed573' : type === 'error' ? '#ff4757' : '#6e6e88';
+        }
+
+        function escHtml(s) { if (!s) return ''; const d = document.createElement('div');
+            d.textContent = s; return d.innerHTML; }
+        function escAttr(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+        function timeAgo(dateStr) {
+            const now = new Date();
+            const date = new Date(dateStr);
+            const diff = Math.floor((now - date) / 1000);
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+            if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+            if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // ==================== LOGIN UI ====================
+        function showLoginRequired() {
+            document.getElementById('loginRequiredOverlay').classList.add('active');
+            document.getElementById('appLayout').style.display = 'none';
+        }
+
+        function hideLoginRequired() {
+            document.getElementById('loginRequiredOverlay').classList.remove('active');
+            document.getElementById('appLayout').style.display = 'flex';
+        }
+
+        function updateUserDisplay() {
+            const display = document.getElementById('userDisplay');
+            if (isLoggedIn && currentUser) {
+                display.textContent = '👤 ' + currentUser.username;
+            } else {
+                display.textContent = '⚠️ Not logged in';
+            }
+        }
+
+        // ==================== SUPABASE SYNC ====================
+        async function syncToCloud() {
+            if (!isLoggedIn) {
+                showToast('❌ Please login first to sync', 'error');
+                return;
+            }
+            if (syncInProgress) {
+                showToast('Sync already in progress...', 'warning');
+                return;
+            }
+
+            syncInProgress = true;
+            updateSyncStatus('Uploading...', 'loading');
+
+            try {
+                const data = {
+                    user_id: currentUser.id,
+                    notes: db.notes,
+                    passwords: db.passwords,
+                    settings: db.settings,
+                    updated_at: new Date().toISOString()
+                };
+
+                const { data: existing, error: checkError } = await supabase
+                    .from('vault_data')
+                    .select('id')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+                if (checkError && checkError.code !== 'PGRST116') {
+                    throw new Error('Check failed: ' + checkError.message);
+                }
+
+                let result;
+                if (existing) {
+                    result = await supabase
+                        .from('vault_data')
+                        .update(data)
+                        .eq('user_id', currentUser.id);
+                } else {
+                    result = await supabase
+                        .from('vault_data')
+                        .insert([data]);
+                }
+
+                if (result.error) throw new Error(result.error.message);
+
+                updateSyncStatus('Synced to cloud ☁️', 'success');
+                showToast('✅ Data synced to cloud successfully!', 'success');
+
+            } catch (error) {
+                console.error('Sync error:', error);
+                updateSyncStatus('Sync failed', 'error');
+                showToast('❌ Sync failed: ' + error.message, 'error');
+            } finally {
+                syncInProgress = false;
+            }
+        }
+
+        async function syncFromCloud() {
+            if (!isLoggedIn) {
+                showToast('❌ Please login first to sync', 'error');
+                return;
+            }
+            if (syncInProgress) {
+                showToast('Sync already in progress...', 'warning');
+                return;
+            }
+
+            syncInProgress = true;
+            updateSyncStatus('Downloading...', 'loading');
+
+            try {
+                const { data, error } = await supabase
+                    .from('vault_data')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+                if (error) throw new Error(error.message);
+
+                if (!data) {
+                    updateSyncStatus('No cloud data', 'info');
+                    showToast('ℹ️ No data found in cloud', 'info');
+                    syncInProgress = false;
+                    return;
+                }
+
+                const cloudData = {
+                    notes: data.notes || [],
+                    passwords: data.passwords || [],
+                    settings: data.settings || db.settings || { theme: 'purple' }
+                };
+
+                if (db.notes.length > 0 || db.passwords.length > 0) {
+                    const confirm = window.confirm(
+                        `⚠️ This will REPLACE your local data with cloud data.\n\nLocal: ${db.notes.length} notes, ${db.passwords.length} passwords\nCloud: ${cloudData.notes.length} notes, ${cloudData.passwords.length} passwords\n\nAre you sure?`
+                        );
+                    if (!confirm) {
+                        syncInProgress = false;
+                        updateSyncStatus('Cancelled', 'info');
+                        return;
+                    }
+                }
+
+                db.notes = cloudData.notes;
+                db.passwords = cloudData.passwords;
+                if (cloudData.settings) db.settings = cloudData.settings;
+                saveDB();
+                loadTheme();
+                refresh();
+
+                updateSyncStatus('Synced from cloud ☁️', 'success');
+                showToast(`✅ Synced from cloud! ${db.notes.length} notes, ${db.passwords.length} passwords`, 'success');
+
+            } catch (error) {
+                console.error('Sync error:', error);
+                updateSyncStatus('Sync failed', 'error');
+                showToast('❌ Sync failed: ' + error.message, 'error');
+            } finally {
+                syncInProgress = false;
+            }
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigate(page, el) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (el) el.classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            const pageEl = document.getElementById('page-' + page);
+            if (pageEl) pageEl.style.display = 'block';
+            document.getElementById('sidebar').classList.remove('open');
+            switch (page) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'notes':
+                    renderNotes();
+                    break;
+                case 'passwords':
+                    renderPasswords();
+                    break;
+                case 'generator':
+                    generateNewPassword();
+                    break;
+                case 'themes':
+                    renderThemes();
+                    break;
+            }
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+        function refresh() {
+            switch (currentPage) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'notes':
+                    renderNotes();
+                    break;
+                case 'passwords':
+                    renderPasswords();
+                    break;
+            }
+            updateBadges();
+        }
+
+        // ==================== RENDER ====================
+        function renderDashboard() {
+            const search = (document.getElementById('searchDashboard')?.value || '').toLowerCase();
+            const grid = document.getElementById('dashboardGrid');
+            const empty = document.getElementById('dashboardEmpty');
+            const items = [
+                ...db.notes.map(n => ({ ...n, itemType: 'note' })),
+                ...db.passwords.map(p => ({ ...p, itemType: 'password' }))
+            ].sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+
+            const filtered = items.filter(item => {
+                if (!search) return true;
+                const s = (item.title || item.site || '') + ' ' + (item.content || item.username || '') + ' ' + (
+                    item.category || item.notes || '');
+                return s.toLowerCase().includes(search);
+            });
+
+            renderStats(items);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                grid.innerHTML = filtered.map(item =>
+                    item.itemType === 'note' ? noteCard(item) : passwordCard(item)
+                ).join('');
+            }
+        }
+
+        function renderStats(items) {
+            const notesCount = items.filter(i => i.itemType === 'note').length;
+            const pwCount = items.filter(i => i.itemType === 'password').length;
+            const uniqueSites = new Set(items.filter(i => i.itemType === 'password').map(i => {
+                try { return new URL(i.url).hostname; } catch (e) { return i.site; }
+            })).size;
+            document.getElementById('statsBar').innerHTML = `
+            <div class="stat-card">
+              <div class="stat-icon notes-icon"><i class="fas fa-sticky-note"></i></div>
+              <div class="stat-info"><h3>${notesCount}</h3><p>Notes</p></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon passwords-icon"><i class="fas fa-key"></i></div>
+              <div class="stat-info"><h3>${pwCount}</h3><p>Passwords</p></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon websites-icon"><i class="fas fa-globe"></i></div>
+              <div class="stat-info"><h3>${uniqueSites}</h3><p>Unique Sites</p></div>
+            </div>
+          `;
+        }
+
+        function renderNotes() {
+            const search = (document.getElementById('searchNotes')?.value || '').toLowerCase();
+            const grid = document.getElementById('notesGrid');
+            const empty = document.getElementById('notesEmpty');
+            let filtered = db.notes;
+            if (activeFilter !== 'all') {
+                filtered = filtered.filter(n => (n.category || 'Uncategorized') === activeFilter);
+            }
+            if (search) {
+                filtered = filtered.filter(n =>
+                    (n.title + ' ' + n.content + ' ' + (n.category || '')).toLowerCase().includes(search)
+                );
+            }
+            filtered.sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+
+            const categories = [...new Set(db.notes.map(n => n.category || 'Uncategorized'))];
+            document.getElementById('noteFilterTags').innerHTML = `
+            <button class="filter-tag ${activeFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">All</button>
+            ${categories.map(c => `
+              <button class="filter-tag ${activeFilter === c ? 'active' : ''}" onclick="setFilter('${escAttr(c)}')">${escHtml(c)}</button>
+            `).join('')}
+          `;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                grid.innerHTML = filtered.map(noteCard).join('');
+            }
+            updateBadges();
+        }
+
+        function renderPasswords() {
+            const search = (document.getElementById('searchPasswords')?.value || '').toLowerCase();
+            const grid = document.getElementById('passwordsGrid');
+            const empty = document.getElementById('passwordsEmpty');
+            let filtered = db.passwords;
+            if (search) {
+                filtered = filtered.filter(p =>
+                    (p.site + ' ' + p.username + ' ' + (p.notes || '')).toLowerCase().includes(search)
+                );
+            }
+            filtered.sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                grid.innerHTML = filtered.map(passwordCard).join('');
+            }
+            updateBadges();
+        }
+
+        function setFilter(cat) {
+            activeFilter = cat;
+            renderNotes();
+        }
+
+        function noteCard(note) {
+            const date = note.updatedAt ? timeAgo(note.updatedAt) : '';
+            const colorMap = { purple: '#6c5ce7', blue: '#1e90ff', green: '#2ed573', red: '#ff4757',
+            orange: '#ffa502' };
+            const color = note.color ? colorMap[note.color] || '' : '';
+            return `
+            <div class="card" style="animation-delay:${Math.random()*0.3}s" onclick="editNote('${note.id}')">
+              <div class="card-accent-bar" style="background:${color || 'var(--accent-gradient)'};"></div>
+              <div class="card-header">
+                <div class="card-avatar note-avatar" style="${color ? 'background:'+color+'20;color:'+color : ''}">
+                  <i class="fas fa-sticky-note"></i>
+                </div>
+                <div class="card-title-area">
+                  <div class="card-title">${escHtml(note.title || 'Untitled')}</div>
+                  ${note.category ? `<span class="card-tag">${escHtml(note.category)}</span>` : ''}
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-preview">${escHtml(note.content?.substring(0, 150) || 'No content')}</div>
+              </div>
+              <div class="card-meta"><span><i class="far fa-clock"></i> ${date}</span></div>
+              <div class="card-actions" onclick="event.stopPropagation();">
+                <button class="btn btn-sm btn-outline" onclick="editNote('${note.id}')"><i class="fas fa-edit"></i> Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteNote('${note.id}')"><i class="fas fa-trash"></i> Delete</button>
+              </div>
+            </div>`;
+        }
+
+        function passwordCard(pw) {
+            const date = pw.updatedAt ? timeAgo(pw.updatedAt) : '';
+            let hostname = '';
+            try { if (pw.url) hostname = new URL(pw.url).hostname.replace('www.', ''); } catch (e) {}
+            return `
+            <div class="card" style="animation-delay:${Math.random()*0.3}s" onclick="editPassword('${pw.id}')">
+              <div class="card-accent-bar"></div>
+              <div class="card-header">
+                <div class="card-avatar pw-avatar"><i class="fas fa-globe"></i></div>
+                <div class="card-title-area">
+                  <div class="card-title">${escHtml(pw.site || 'Unknown')}</div>
+                  ${hostname ? `<div class="card-domain">🔗 ${escHtml(hostname)}</div>` : ''}
+                </div>
+              </div>
+              <div class="card-body">
+                <div style="font-size:0.82rem;color:var(--text-secondary);">👤 ${escHtml(pw.username || 'N/A')}</div>
+                <div class="card-masked-pw">${'•'.repeat(Math.min(pw.password?.length || 0, 20))}</div>
+              </div>
+              <div class="card-meta"><span><i class="far fa-clock"></i> ${date}</span></div>
+              <div class="card-actions" onclick="event.stopPropagation();">
+                ${pw.url ? `<button class="btn btn-sm btn-success" onclick="quickLaunch('${pw.id}')"><i class="fas fa-rocket"></i> Launch</button>` : ''}
+                <button class="btn btn-sm btn-outline" onclick="copyText('${pw.id}', 'password')"><i class="fas fa-copy"></i> Pass</button>
+                <button class="btn btn-sm btn-outline" onclick="copyText('${pw.id}', 'username')"><i class="fas fa-user"></i> User</button>
+                <button class="btn btn-sm btn-outline" onclick="editPassword('${pw.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="deletePassword('${pw.id}')"><i class="fas fa-trash"></i> Delete</button>
+              </div>
+            </div>`;
+        }
+
+        // ==================== NOTES CRUD ====================
+        function openNoteModal(id = null) {
+            if (id) {
+                const note = db.notes.find(n => n.id === id);
+                if (!note) return;
+                document.getElementById('noteModalTitle').innerHTML = '📝 Edit Note';
+                document.getElementById('noteTitle').value = note.title || '';
+                document.getElementById('noteCategory').value = note.category || '';
+                document.getElementById('noteColor').value = note.color || '';
+                document.getElementById('noteContent').value = note.content || '';
+                document.getElementById('noteEditId').value = id;
+            } else {
+                document.getElementById('noteModalTitle').innerHTML = '📝 New Note';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteCategory').value = '';
+                document.getElementById('noteColor').value = '';
+                document.getElementById('noteContent').value = '';
+                document.getElementById('noteEditId').value = '';
+            }
+            document.getElementById('noteModal').classList.add('active');
+            setTimeout(() => document.getElementById('noteTitle').focus(), 200);
+        }
+
+        function editNote(id) { openNoteModal(id); }
+
+        function closeNoteModal() { document.getElementById('noteModal').classList.remove('active'); }
+
+        async function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const category = document.getElementById('noteCategory').value;
+            const color = document.getElementById('noteColor').value;
+            const editId = document.getElementById('noteEditId').value;
+            if (!title) { showToast('Please enter a title', 'error'); return; }
+
+            if (editId) {
+                const note = db.notes.find(n => n.id === editId);
+                if (note) { note.title = title;
+                    note.content = content;
+                    note.category = category;
+                    note.color = color;
+                    note.updatedAt = new Date().toISOString(); }
+            } else {
+                db.notes.push({ id: uid('n'), title, content, category, color, createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString() });
+            }
+            saveDB();
+            closeNoteModal();
+            refresh();
+            showToast('Note saved successfully', 'success');
+
+            if (isLoggedIn) {
+                await syncToCloud();
+            }
+        }
+
+        function deleteNote(id) {
+            showConfirm('Delete Note', 'Are you sure you want to permanently delete this note?', '🗑️', async () => {
+                db.notes = db.notes.filter(n => n.id !== id);
+                saveDB();
+                refresh();
+                showToast('Note deleted', 'warning');
+                if (isLoggedIn) {
+                    await syncToCloud();
+                }
+            });
+        }
+
+        // ==================== PASSWORDS CRUD ====================
+        function openPasswordModal(id = null) {
+            if (id) {
+                const pw = db.passwords.find(p => p.id === id);
+                if (!pw) return;
+                document.getElementById('passwordModalTitle').innerHTML = '🔑 Edit Password';
+                document.getElementById('pwSite').value = pw.site || '';
+                document.getElementById('pwUrl').value = pw.url || '';
+                document.getElementById('pwUsername').value = pw.username || '';
+                document.getElementById('pwPassword').value = pw.password || '';
+                document.getElementById('pwNotes').value = pw.notes || '';
+                document.getElementById('pwEditId').value = id;
+            } else {
+                document.getElementById('passwordModalTitle').innerHTML = '🔑 New Password';
+                document.getElementById('pwSite').value = '';
+                document.getElementById('pwUrl').value = '';
+                document.getElementById('pwUsername').value = '';
+                document.getElementById('pwPassword').value = '';
+                document.getElementById('pwNotes').value = '';
+                document.getElementById('pwEditId').value = '';
+            }
+            document.getElementById('pwPassword').type = 'password';
+            document.getElementById('pwToggleIcon').className = 'far fa-eye';
+            document.getElementById('strengthFill').className = 'strength-fill';
+            document.getElementById('strengthLabel').textContent = '';
+            document.getElementById('passwordModal').classList.add('active');
+            setTimeout(() => document.getElementById('pwSite').focus(), 200);
+        }
+
+        function editPassword(id) { openPasswordModal(id); }
+
+        function closePasswordModal() { document.getElementById('passwordModal').classList.remove('active'); }
+
+        async function savePassword() {
+            const site = document.getElementById('pwSite').value.trim();
+            const url = document.getElementById('pwUrl').value.trim();
+            const username = document.getElementById('pwUsername').value.trim();
+            const password = document.getElementById('pwPassword').value;
+            const notes = document.getElementById('pwNotes').value.trim();
+            const editId = document.getElementById('pwEditId').value;
+            if (!site || !username || !password) { showToast('Please fill all required fields', 'error'); return; }
+
+            if (editId) {
+                const pw = db.passwords.find(p => p.id === editId);
+                if (pw) { pw.site = site;
+                    pw.url = url;
+                    pw.username = username;
+                    pw.password = password;
+                    pw.notes = notes;
+                    pw.updatedAt = new Date().toISOString(); }
+            } else {
+                db.passwords.push({ id: uid('p'), site, url, username, password, notes, createdAt: new Date()
+                        .toISOString(), updatedAt: new Date().toISOString() });
+            }
+            saveDB();
+            closePasswordModal();
+            refresh();
+            showToast('Password saved successfully', 'success');
+
+            if (isLoggedIn) {
+                await syncToCloud();
+            }
+        }
+
+        function deletePassword(id) {
+            showConfirm('Delete Password', 'Are you sure you want to permanently delete this password entry?', '🗑️', async () => {
+                db.passwords = db.passwords.filter(p => p.id !== id);
+                saveDB();
+                refresh();
+                showToast('Password deleted', 'warning');
+                if (isLoggedIn) {
+                    await syncToCloud();
+                }
+            });
+        }
+
+        // ==================== ACTIONS ====================
+        function quickLaunch(id) {
+            const pw = db.passwords.find(p => p.id === id);
+            if (!pw || !pw.url) return;
+            navigator.clipboard.writeText(pw.username).then(() => {
+                showToast('Username copied! Launching site...', 'success');
+                setTimeout(() => {
+                    const url = pw.url.startsWith('http') ? pw.url : 'https://' + pw.url;
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                }, 500);
+            }).catch(() => {
+                const url = pw.url.startsWith('http') ? pw.url : 'https://' + pw.url;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            });
+        }
+
+        async function copyText(id, field) {
+            const pw = db.passwords.find(p => p.id === id);
+            if (!pw) return;
+            const text = field === 'password' ? pw.password : pw.username;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(`${field === 'password' ? 'Password' : 'Username'} copied!`, 'success');
+            } catch (e) { showToast('Failed to copy', 'error'); }
+        }
+
+        function togglePwVisibility() {
+            const input = document.getElementById('pwPassword');
+            const icon = document.getElementById('pwToggleIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'far fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'far fa-eye';
+            }
+        }
+
+        function updateStrength() {
+            const pw = document.getElementById('pwPassword').value;
+            const fill = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthLabel');
+            let score = 0;
+            if (pw.length >= 8) score++;
+            if (pw.length >= 14) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[a-z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            const labels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+            const colors = ['#ff4757', '#ffa502', '#1e90ff', '#4fc3f7', '#2ed573', '#2ed573'];
+            const lvl = Math.min(score, 5);
+            fill.className = 'strength-fill';
+            const width = Math.min(score, 4) * 25 + (score >= 4 ? 0 : 0);
+            fill.style.width = width + '%';
+            fill.style.background = colors[lvl];
+            label.textContent = labels[lvl];
+            label.style.color = colors[lvl];
+        }
+
+        function generateAndFill() {
+            const pw = generatePassword(24);
+            document.getElementById('pwPassword').value = pw;
+            document.getElementById('pwPassword').type = 'text';
+            document.getElementById('pwToggleIcon').className = 'far fa-eye-slash';
+            updateStrength();
+            setTimeout(() => {
+                document.getElementById('pwPassword').type = 'password';
+                document.getElementById('pwToggleIcon').className = 'far fa-eye';
+            }, 3000);
+            showToast('Strong password generated! 🎲', 'success');
+        }
+
+        function generatePassword(length = 20) {
+            const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const lower = 'abcdefghjkmnpqrstuvwxyz';
+            const digits = '23456789';
+            const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            const all = upper + lower + digits + symbols;
+            const arr = new Uint32Array(length);
+            crypto.getRandomValues(arr);
+            let pw = '';
+            pw += upper[arr[0] % upper.length];
+            pw += lower[arr[1] % lower.length];
+            pw += digits[arr[2] % digits.length];
+            pw += symbols[arr[3] % symbols.length];
+            for (let i = 4; i < length; i++) pw += all[arr[i] % all.length];
+            return pw.split('').sort(() => Math.random() - 0.5).join('');
+        }
+
+        function generateNewPassword() {
+            const len = parseInt(document.getElementById('lengthValue')?.textContent || 20);
+            const pw = generatePassword(len);
+            document.getElementById('generatedPassword').value = pw;
+        }
+
+        function updateLength(val) {
+            document.getElementById('lengthValue').textContent = val;
+            generateNewPassword();
+        }
+
+        function copyGenerated() {
+            const pw = document.getElementById('generatedPassword').value;
+            if (!pw) return;
+            navigator.clipboard.writeText(pw).then(() => showToast('Password copied! 📋', 'success'));
+        }
+
+    // ==================== THEMES ====================
+const themes = [
+    { id: 'dark', name: 'Dark', icon: '🌙', bg: '#0a0a14', color: '#e8e8f0' },
+    { id: 'light', name: 'Light', icon: '☀️', bg: '#f8f9fc', color: '#1a1a2e' },
+    { id: 'ocean', name: 'Ocean', icon: '🌊', bg: '#0a1628', color: '#90c8f8' },
+    { id: 'forest', name: 'Forest', icon: '🌲', bg: '#0a1a0a', color: '#a5d6a5' },
+    { id: 'sunset', name: 'Sunset', icon: '🌅', bg: '#1a0f0f', color: '#f0a0a0' },
+    { id: 'purple', name: 'Purple', icon: '💜', bg: '#0d0d1a', color: '#c0a0f0' },
+    { id: 'cyberpunk', name: 'Cyberpunk', icon: '🤖', bg: '#0d0221', color: '#ff55ff' },
+];
+
+function renderThemes() {
+    const current = db.settings.theme || 'purple';
+    document.getElementById('themeGrid').innerHTML = themes.map(t => `
+    <div class="theme-card ${t.id === current ? 'active' : ''}" 
+         style="background:${t.bg};color:${t.color};" 
+         onclick="applyTheme('${t.id}', this)">
+      <span class="theme-check"><i class="fas fa-check-circle"></i></span>
+      <span class="theme-icon">${t.icon}</span>
+      <span class="theme-name">${t.name}</span>
+    </div>
+  `).join('');
+}
+
+function applyTheme(id, el) {
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    db.settings.theme = id;
+    saveDB();
+    loadTheme();
+    showToast(`Theme: ${id} applied!`, 'success');
+}
+
+function loadTheme() {
+    const id = db.settings.theme || 'purple';
+    // Remove ALL theme classes
+    document.body.className = '';
+    // Add the selected theme class
+    if (id === 'light') document.body.classList.add('theme-light');
+    else if (id === 'ocean') document.body.classList.add('theme-ocean');
+    else if (id === 'forest') document.body.classList.add('theme-forest');
+    else if (id === 'sunset') document.body.classList.add('theme-sunset');
+    else if (id === 'cyberpunk') document.body.classList.add('theme-cyberpunk');
+    else if (id === 'purple') document.body.classList.add('theme-purple');
+    // Dark is default (no class needed)
+}
+
+        // ==================== IMPORT / EXPORT ====================
+        function exportAll() {
+            const json = JSON.stringify(db, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'vaultx-pro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exported successfully! 📥', 'success');
+        }
+
+        function importAll() {
+            showConfirm('Import Backup', '⚠️ This will REPLACE all existing data. Make sure you have a backup.', '📥', () => {
+                document.getElementById('importFile').click();
+            });
+        }
+
+        async function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+                if (!Array.isArray(data.notes) || !Array.isArray(data.passwords)) throw new Error('Invalid');
+                db = data;
+                if (!db.settings) db.settings = { theme: 'purple' };
+                saveDB();
+                loadTheme();
+                refresh();
+                navigate('dashboard', document.querySelector('[data-page="dashboard"]'));
+                showToast('Backup imported successfully! ✅', 'success');
+            } catch (e) { showToast('Invalid backup file!', 'error'); }
+            event.target.value = '';
+        }
+
+        function clearEverything() {
+            showConfirm('Clear All Data',
+                '⚠️ This will PERMANENTLY delete ALL notes and passwords. This action cannot be undone.', '🗑️', () => {
+                db = { notes: [], passwords: [], settings: { theme: db.settings.theme || 'purple' } };
+                saveDB();
+                refresh();
+                showToast('All data cleared', 'warning');
+            });
+        }
+
+        // ==================== CONFIRM DIALOG ====================
+        function showConfirm(title, message, icon, callback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmIcon').textContent = icon || '⚠️';
+            document.getElementById('confirmDangerBtn').textContent = title.includes('Delete') ? 'Delete' : 'Confirm';
+            confirmResolver = callback;
+            document.getElementById('confirmOverlay').classList.add('active');
+        }
+
+        function resolveConfirm(confirmed) {
+            document.getElementById('confirmOverlay').classList.remove('active');
+            if (confirmed && confirmResolver) confirmResolver();
+            confirmResolver = null;
+        }
+
+        // ==================== GO BACK TO PHONE ====================
+        function goBackToPhone() {
+            localStorage.setItem('return_to_phone', 'true');
+            window.location.href = 'phone.html';
+        }
+
+        // ==================== INIT ====================
+        async function init() {
+            // Step 1: Check login
+            const loggedIn = checkLogin();
+            updateUserDisplay();
+
+            if (!loggedIn) {
+                showLoginRequired();
+                // Load local data for offline use
+                loadDB();
+                loadTheme();
+                updateBadges();
+                updateSyncStatus('Login required', 'error');
+                return;
+            }
+
+            // Step 2: Logged in - show app
+            hideLoginRequired();
+            updateSyncStatus('Ready', 'success');
+
+            // Step 3: Load data
+            loadDB();
+            loadTheme();
+            updateBadges();
+
+            // Step 4: Auto-sync from cloud
+            try {
+                const { data, error } = await supabase
+                    .from('vault_data')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+                if (data && !error) {
+                    // Check if cloud has data and local is empty
+                    const cloudHasData = (data.notes?.length || 0) > 0 || (data.passwords?.length || 0) > 0;
+                    const localEmpty = db.notes.length === 0 && db.passwords.length === 0;
+
+                    if (cloudHasData && localEmpty) {
+                        db.notes = data.notes || [];
+                        db.passwords = data.passwords || [];
+                        if (data.settings) db.settings = data.settings;
+                        saveDB();
+                        loadTheme();
+                        showToast('☁️ Auto-synced from cloud!', 'success');
+                        updateSyncStatus('Auto-synced ☁️', 'success');
+                    } else if (cloudHasData) {
+                        updateSyncStatus('Cloud data available', 'info');
+                    }
+                }
+            } catch (e) {
+                console.log('Auto-sync skipped:', e);
+            }
+
+            // Step 5: Navigate to dashboard
+            navigate('dashboard', document.querySelector('[data-page="dashboard"]'));
+
+            // Step 6: Setup periodic sync
+            setInterval(async () => {
+                if (isLoggedIn && !syncInProgress) {
+                    await syncToCloud();
+                }
+            }, 120000);
+
+            // Step 7: Modal close on overlay click
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) this.classList.remove('active');
+                });
+            });
+
+            // Step 8: Sidebar close on outside click
+            document.addEventListener('click', function(e) {
+                const sidebar = document.getElementById('sidebar');
+                const menuBtn = document.querySelector('.mobile-menu-btn');
+                if (window.innerWidth <= 768 &&
+                    sidebar.classList.contains('open') &&
+                    !sidebar.contains(e.target) &&
+                    !menuBtn.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            });
+
+            console.log('🔐 VaultX Pro v3.0 with Cloud Sync');
+            console.log(`   ✅ Logged in as: ${currentUser?.username || 'Unknown'}`);
+            console.log(`   📝 ${db.notes.length} notes, 🔑 ${db.passwords.length} passwords`);
+        }
+
+        // ==================== EXPOSE GLOBALLY ====================
+        window.navigate = navigate;
+        window.toggleSidebar = toggleSidebar;
+        window.openNoteModal = openNoteModal;
+        window.editNote = editNote;
+        window.closeNoteModal = closeNoteModal;
+        window.saveNote = saveNote;
+        window.deleteNote = deleteNote;
+        window.openPasswordModal = openPasswordModal;
+        window.editPassword = editPassword;
+        window.closePasswordModal = closePasswordModal;
+        window.savePassword = savePassword;
+        window.deletePassword = deletePassword;
+        window.quickLaunch = quickLaunch;
+        window.copyText = copyText;
+        window.togglePwVisibility = togglePwVisibility;
+        window.updateStrength = updateStrength;
+        window.generateAndFill = generateAndFill;
+        window.generateNewPassword = generateNewPassword;
+        window.updateLength = updateLength;
+        window.copyGenerated = copyGenerated;
+        window.applyTheme = applyTheme;
+        window.exportAll = exportAll;
+        window.importAll = importAll;
+        window.handleImport = handleImport;
+        window.clearEverything = clearEverything;
+        window.showConfirm = showConfirm;
+        window.resolveConfirm = resolveConfirm;
+        window.showToast = showToast;
+        window.setFilter = setFilter;
+        window.syncToCloud = syncToCloud;
+        window.syncFromCloud = syncFromCloud;
+        window.goBackToPhone = goBackToPhone;
+
+        // ==================== START ====================
+        init();
+
+    </script>
+</body>
+</html>

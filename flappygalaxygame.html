@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Galaxy - Cosmic Arena</title>
+    <style>
+        /* Hide scrollbars everywhere */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* For Firefox and other browsers */
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2a, #1a0033);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .game-container {
+            background: #000;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #0ff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px #0ff;
+        }
+
+        .game-title {
+            text-align: center;
+            color: white;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .game-title a {
+            color: #0ff;
+            text-decoration: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #0ff, #f0f);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+
+        .instructions {
+            color: #888;
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-board">
+            <span>🌟 SCORE: <span id="score">0</span></span>
+            <span>🏆 BEST: <span id="bestScore">0</span></span>
+        </div>
+        
+        <canvas id="gameCanvas" width="400" height="500"></canvas>
+        
+        <div style="text-align: center;">
+            <button id="restartBtn">🔄 RESTART GAME</button>
+        </div>
+        
+        <div class="game-title">
+            🚀 FLAPPY GALAXY - Click/Tap to Fly!
+        </div>
+        <div class="instructions">
+            💡 Click or Spacebar to fly | Avoid asteroids | Collect stars for bonus!
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game variables
+        let score = 0;
+        let bestScore = localStorage.getItem('flappyBest') || 0;
+        let gameRunning = true;
+        let frameCount = 0;
+        
+        // Bird
+        const bird = {
+            x: 80,
+            y: canvas.height / 2,
+            width: 30,
+            height: 30,
+            velocity: 0,
+            gravity: 0.2,
+            jumpPower: -5
+        };
+        
+        // Obstacles
+        let obstacles = [];
+        const obstacleWidth = 50;
+        const obstacleGap = 150;
+        let frameCounter = 0;
+        let obstacleInterval = 90;
+        
+        // Stars (collectibles)
+        let stars = [];
+        
+        // Colors (space theme)
+        const colors = {
+            bg: '#0a0a2a',
+            bird: '#0ff',
+            obstacle: '#ff4444',
+            star: '#ffcc00',
+            particle: '#ffffff'
+        };
+        
+        // Particles for effects
+        let particles = [];
+        
+        // Update best score display
+        document.getElementById('bestScore').innerText = bestScore;
+        
+        // Bird image as gradient circle
+        function drawBird() {
+            ctx.save();
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#0ff';
+            
+            // Bird body
+            ctx.fillStyle = colors.bird;
+            ctx.beginPath();
+            ctx.ellipse(bird.x + bird.width/2, bird.y + bird.height/2, bird.width/2, bird.height/2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Eye
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(bird.x + bird.width - 8, bird.y + bird.height/2 - 5, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(bird.x + bird.width - 6, bird.y + bird.height/2 - 5, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Wing (rotates based on velocity)
+            ctx.fillStyle = '#00cccc';
+            ctx.beginPath();
+            ctx.moveTo(bird.x + 5, bird.y + bird.height/2);
+            ctx.lineTo(bird.x - 10, bird.y + bird.height/2 + (Math.sin(Date.now() * 0.01) * 8));
+            ctx.lineTo(bird.x + 5, bird.y + bird.height/2 + 10);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        function drawObstacle(x, y, width, height) {
+            ctx.fillStyle = colors.obstacle;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ff0000';
+            
+            // Main body
+            ctx.fillRect(x, y, width, height);
+            
+            // Asteroid texture
+            ctx.fillStyle = '#cc3333';
+            for(let i = 0; i < 8; i++) {
+                ctx.fillRect(x + 5 + i*5, y + 10, 3, height - 20);
+            }
+            
+            // Highlight
+            ctx.fillStyle = '#ff8888';
+            ctx.fillRect(x + 5, y + 5, width - 10, 5);
+            
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawStar(star) {
+            ctx.fillStyle = colors.star;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#ffcc00';
+            ctx.beginPath();
+            for(let i = 0; i < 5; i++) {
+                const angle = (i * 72 - 90) * Math.PI / 180;
+                const x1 = star.x + 10 + Math.cos(angle) * 8;
+                const y1 = star.y + 10 + Math.sin(angle) * 8;
+                const angle2 = (i * 72 - 54) * Math.PI / 180;
+                const x2 = star.x + 10 + Math.cos(angle2) * 4;
+                const y2 = star.y + 10 + Math.sin(angle2) * 4;
+                if(i === 0) ctx.moveTo(x1, y1);
+                else ctx.lineTo(x1, y1);
+                ctx.lineTo(x2, y2);
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawParticles() {
+            for(let i = 0; i < particles.length; i++) {
+                ctx.fillStyle = `rgba(0, 255, 255, ${particles[i].life})`;
+                ctx.fillRect(particles[i].x, particles[i].y, 3, 3);
+                particles[i].x += particles[i].vx;
+                particles[i].y += particles[i].vy;
+                particles[i].life -= 0.02;
+                if(particles[i].life <= 0) {
+                    particles.splice(i,1);
+                    i--;
+                }
+            }
+        }
+        
+        function createParticles(x, y) {
+            for(let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5 - 2,
+                    life: 1
+                });
+            }
+        }
+        
+        function createObstacle() {
+            const obstacleHeight = Math.random() * (canvas.height - obstacleGap - 100) + 50;
+            obstacles.push({
+                x: canvas.width,
+                y: 0,
+                width: obstacleWidth,
+                height: obstacleHeight,
+                passed: false
+            });
+            obstacles.push({
+                x: canvas.width,
+                y: obstacleHeight + obstacleGap,
+                width: obstacleWidth,
+                height: canvas.height - (obstacleHeight + obstacleGap),
+                passed: true
+            });
+        }
+        
+        function createStar() {
+            stars.push({
+                x: canvas.width,
+                y: Math.random() * (canvas.height - 60) + 30,
+                width: 20,
+                height: 20
+            });
+        }
+        
+        function updateGame() {
+            if(!gameRunning) return;
+            
+            // Bird physics
+            bird.velocity += bird.gravity;
+            bird.y += bird.velocity;
+            
+            // Boundaries
+            if(bird.y <= 0) {
+                bird.y = 0;
+                bird.velocity = 0;
+            }
+            if(bird.y + bird.height >= canvas.height) {
+                gameOver();
+            }
+            
+            // Generate obstacles
+            frameCounter++;
+            if(frameCounter >= obstacleInterval) {
+                frameCounter = 0;
+                createObstacle();
+                if(Math.random() < 0.3) createStar();
+                if(obstacleInterval > 50) obstacleInterval -= 0.5;
+            }
+            
+            // Move obstacles & collision
+            for(let i = 0; i < obstacles.length; i++) {
+                obstacles[i].x -= 3;
+                
+                // Collision detection
+                if(bird.x < obstacles[i].x + obstacles[i].width &&
+                   bird.x + bird.width > obstacles[i].x &&
+                   bird.y < obstacles[i].y + obstacles[i].height &&
+                   bird.y + bird.height > obstacles[i].y) {
+                    createParticles(bird.x, bird.y);
+                    gameOver();
+                }
+                
+                // Score when passing first obstacle
+                if(!obstacles[i].passed && obstacles[i].x + obstacles[i].width < bird.x) {
+                    obstacles[i].passed = true;
+                    if(obstacles[i].y === 0) {
+                        score++;
+                        document.getElementById('score').innerText = score;
+                        createParticles(bird.x + bird.width/2, bird.y + bird.height/2);
+                    }
+                }
+                
+                // Remove off-screen obstacles
+                if(obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i,1);
+                    i--;
+                }
+            }
+            
+            // Stars collision
+            for(let i = 0; i < stars.length; i++) {
+                stars[i].x -= 3;
+                
+                if(bird.x < stars[i].x + stars[i].width &&
+                   bird.x + bird.width > stars[i].x &&
+                   bird.y < stars[i].y + stars[i].height &&
+                   bird.y + bird.height > stars[i].y) {
+                    score += 5;
+                    document.getElementById('score').innerText = score;
+                    createParticles(stars[i].x, stars[i].y);
+                    stars.splice(i,1);
+                    i--;
+                }
+                
+                if(stars[i] && stars[i].x + stars[i].width < 0) {
+                    stars.splice(i,1);
+                    i--;
+                }
+            }
+            
+            drawGame();
+            requestAnimationFrame(updateGame);
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            
+            if(score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('flappyBest', bestScore);
+                document.getElementById('bestScore').innerText = bestScore;
+            }
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff4444';
+            ctx.font = 'bold 32px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2 - 30);
+            ctx.fillStyle = '#0ff';
+            ctx.font = '20px monospace';
+            ctx.fillText(`Score: ${score}`, canvas.width/2, canvas.height/2 + 10);
+            ctx.fillStyle = '#ffcc00';
+            ctx.font = '16px monospace';
+            ctx.fillText('Click RESTART to play again', canvas.width/2, canvas.height/2 + 60);
+            ctx.textAlign = 'left';
+        }
+        
+        function drawBackground() {
+            // Starfield background
+            ctx.fillStyle = colors.bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw stars
+            for(let i = 0; i < 100; i++) {
+                if(window.starPos && window.starPos[i]) {
+                    ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.sin(Date.now() * 0.001 + i) * 0.2})`;
+                    ctx.fillRect(window.starPos[i].x % canvas.width, window.starPos[i].y % canvas.height, 2, 2);
+                }
+            }
+        }
+        
+        function drawGame() {
+            drawBackground();
+            
+            // Draw obstacles
+            for(let obs of obstacles) {
+                drawObstacle(obs.x, obs.y, obs.width, obs.height);
+            }
+            
+            // Draw stars
+            for(let star of stars) {
+                drawStar(star);
+            }
+            
+            drawBird();
+            drawParticles();
+            
+            // Score text
+            ctx.fillStyle = '#0ff';
+            ctx.font = 'bold 24px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🚀 ${score}`, canvas.width/2, 40);
+            ctx.textAlign = 'left';
+        }
+        
+        function jump() {
+            if(gameRunning) {
+                bird.velocity = bird.jumpPower;
+                bird.y += bird.velocity;
+                createParticles(bird.x, bird.y + bird.height);
+            }
+        }
+        
+        function restart() {
+            gameRunning = true;
+            score = 0;
+            bird.y = canvas.height / 2;
+            bird.velocity = 0;
+            obstacles = [];
+            stars = [];
+            frameCounter = 0;
+            obstacleInterval = 90;
+            document.getElementById('score').innerText = 0;
+            updateGame();
+        }
+        
+        // Event listeners
+        canvas.addEventListener('click', () => jump());
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            jump();
+        });
+        document.addEventListener('keydown', (e) => {
+            if(e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                jump();
+            }
+        });
+        
+        document.getElementById('restartBtn').addEventListener('click', () => restart());
+        
+        // Generate star positions
+        window.starPos = [];
+        for(let i = 0; i < 100; i++) {
+            window.starPos.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height });
+        }
+        
+        // Start game
+        updateGame();
+    </script>
+    <script>
+// Universal Hand Control - Permission ONLY on index.html or phone.html
+(function() {
+    if(window.handControlActive) return;
+    window.handControlActive = true;
+    
+    // ========== GLOBAL STATE ==========
+    let isEnabled = localStorage.getItem('handControlEnabled') === 'true';
+    let isCameraVisible = localStorage.getItem('handControlCamera') !== 'false';
+    let isHandVisible = localStorage.getItem('handControlHand') !== 'false';
+    let isCursorVisible = localStorage.getItem('handControlCursor') !== 'false';
+    let handStyle = localStorage.getItem('handControlStyle') || '3d';
+    let permissionAskedOnMain = localStorage.getItem('handControlPermissionAskedOnMain') === 'true';
+    
+    // ========== DETECT CURRENT PAGE ==========
+    const currentPath = window.location.pathname;
+    const currentPage = currentPath.split('/').pop();
+    const isMainPage = currentPage === 'index.html' || currentPage === 'phone.html' || currentPage === '';
+    const isOtherPage = !isMainPage;
+    
+    // ========== VARIABLES ==========
+    let scrollInterval = null;
+    let currentGesture = '';
+    let canvas, ctx;
+    let handsInstance = null;
+    let cameraInstance = null;
+    let popupVideo = null;
+    let isTrackingInitialized = false;
+    let lastHandX = 0;
+    let lastLandmarks = null;
+    let cursorElement = null;
+    let currentEmoji = '🖐️';
+    let permissionOverlay = null;
+    
+    const isPhonePage = currentPage === 'phone.html';
+    const isGamePage = currentPage === 'index.html' || window.location.href.includes('game');
+    
+    // ========== CREATE CURSOR EMOJI ==========
+    function createCursor() {
+        if(cursorElement) cursorElement.remove();
+        cursorElement = document.createElement('div');
+        cursorElement.id = 'handCursorEmoji';
+        cursorElement.style.cssText = `
+            position: fixed;
+            width: 35px;
+            height: 35px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 5px #3399ff);
+            transition: all 0.05s ease;
+            opacity: ${isCursorVisible && isEnabled ? '1' : '0'};
+        `;
+        cursorElement.innerHTML = currentEmoji;
+        document.body.appendChild(cursorElement);
+    }
+    
+    function updateCursorPosition(x, y) {
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.style.left = x + 'px';
+            cursorElement.style.top = y + 'px';
+        }
+    }
+    
+    function updateCursorEmoji(emoji) {
+        currentEmoji = emoji;
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.innerHTML = emoji;
+        }
+    }
+    
+    function toggleCursor(show) {
+        if(cursorElement) {
+            cursorElement.style.opacity = show && isEnabled ? '1' : '0';
+        }
+    }
+    
+    // ========== PERMISSION DIALOG (ONLY ON MAIN PAGES) ==========
+    function showPermissionDialog(onConfirm, onCancel) {
+        if (!isMainPage) {
+            showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            if(onCancel) onCancel();
+            return;
+        }
+        
+        if(permissionOverlay) return;
+        
+        permissionOverlay = document.createElement('div');
+        permissionOverlay.id = 'handPermissionOverlay';
+        permissionOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        `;
+        
+        permissionOverlay.innerHTML = `
+            <div style="background: linear-gradient(135deg, #0a0a2a, #1a0033); border-radius: 32px; padding: 30px; max-width: 400px; width: 85%; border: 2px solid #3399ff; text-align: center;">
+                <div style="font-size: 64px;">🖐️</div>
+                <h2 style="color: #3399ff;">Enable Hand Control?</h2>
+                <p style="color: #ccc; margin: 10px 0;">Control this website with hand gestures using your camera.</p>
+                <p style="color: #ffaa00; font-size: 11px;">Once enabled, works on all pages!</p>
+                <div style="background: rgba(51,153,255,0.1); border-radius: 16px; padding: 12px; text-align: left; margin: 15px 0;">
+                    <div style="margin: 5px 0;">✋ Point = Move cursor</div>
+                    <div style="margin: 5px 0;">🔫 Pinch = Click</div>
+                    <div style="margin: 5px 0;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="margin: 5px 0;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="margin: 5px 0;">🫲🫱 Swipe = Change Page</div>
+                    <div style="margin: 5px 0;">🤘 Horns = Tilt Game</div>
+                    <div style="margin: 5px 0;">✊ Fist = Stop</div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button id="permEnableBtn" style="flex: 1; background: linear-gradient(135deg, #3399ff, #00ccff); border: none; padding: 12px; border-radius: 30px; color: white; font-weight: bold; cursor: pointer;">✅ Enable</button>
+                    <button id="permDisableBtn" style="flex: 1; background: rgba(255,255,255,0.1); border: 1px solid #ff4444; padding: 12px; border-radius: 30px; color: #ff4444; font-weight: bold; cursor: pointer;">❌ No</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(permissionOverlay);
+        
+        document.getElementById('permEnableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'true');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            localStorage.setItem('handControlCamera', 'true');
+            localStorage.setItem('handControlHand', 'true');
+            localStorage.setItem('handControlCursor', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            isEnabled = true;
+            isCameraVisible = true;
+            isHandVisible = true;
+            isCursorVisible = true;
+            toggleCursor(true);
+            startHandTracking();
+            if(onConfirm) onConfirm();
+            showToast('✅ Hand Control Enabled! Works on all pages now', 3000);
+        };
+        
+        document.getElementById('permDisableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'false');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            if(onCancel) onCancel();
+            showToast('❌ Hand Control Disabled', 2000);
+        };
+    }
+    
+    // ========== CREATE CONTROL PANEL ==========
+    const controlPanel = document.createElement('div');
+    controlPanel.id = 'handControlPanel';
+    controlPanel.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 320px;
+        background: rgba(0,0,0,0.92);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        z-index: 1000001;
+        border: 1px solid #3399ff;
+        font-family: 'Segoe UI', sans-serif;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    `;
+    
+    controlPanel.innerHTML = `
+        <div style="background: linear-gradient(135deg, #3399ff, #00ccff); padding: 12px 15px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: white; font-weight: bold;">✋ Hand Gesture Controls</span>
+            <div>
+                <span id="minimizePanelBtn" style="color: white; cursor: pointer; margin-right: 12px;">−</span>
+                <span id="closePanelBtn" style="color: white; cursor: pointer;">✕</span>
+            </div>
+        </div>
+        <div id="panelContent" style="padding: 15px;">
+            <div style="text-align: center; margin-bottom: 15px; padding: 10px; background: rgba(51,153,255,0.1); border-radius: 15px;">
+                <div style="font-size: 48px;" id="gestureEmoji">${isEnabled ? '🔫' : '🖐️'}</div>
+                <div style="color: #3399ff; font-size: 12px; font-weight: bold;" id="gestureName">${isEnabled ? 'Hand Control ON' : 'Hand Control OFF'}</div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <div style="font-size: 11px; color: #aaa; margin-bottom: 8px;">✋ GESTURES</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div style="font-size: 12px;">✋ Point = Move</div>
+                    <div style="font-size: 12px;">🔫 Pinch = Click</div>
+                    <div style="font-size: 12px;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="font-size: 12px;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="font-size: 12px;">✊ Fist = Stop</div>
+                    <div style="font-size: 12px;">🫲🫱 Swipe = Change Page</div>
+                    <div style="font-size: 12px;">🤘 Horns = Tilt Mode</div>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">📹 Camera</span>
+                    <button id="toggleCameraPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCameraVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🖐️ 3D Hand</span>
+                    <button id="toggleHandPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isHandVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">✨ Cursor Emoji</span>
+                    <button id="toggleCursorPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCursorVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🎨 Hand Style</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="style3dBtn" style="background: ${handStyle === '3d' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">3D</button>
+                        <button id="styleGlowBtn" style="background: ${handStyle === 'glow' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Glow</button>
+                        <button id="styleWireBtn" style="background: ${handStyle === 'wire' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Wire</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="disableControlPanelBtn" style="width: 100%; margin-top: 15px; background: linear-gradient(135deg, #ff4444, #cc0000); border: none; padding: 10px; border-radius: 25px; color: white; font-size: 12px; font-weight: bold; cursor: pointer;">
+                Disable Hand Control
+            </button>
+        </div>
+    `;
+    document.body.appendChild(controlPanel);
+    
+    // ========== CREATE TOGGLE BUTTON ==========
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 55px;
+        height: 55px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000002;
+        cursor: pointer;
+        border: 2px solid ${isEnabled ? '#00ff88' : '#3399ff'};
+        font-size: 28px;
+        transition: all 0.3s;
+    `;
+    toggleBtn.innerHTML = isEnabled ? '🔫' : '🖐️';
+    toggleBtn.title = isEnabled ? "Hand Control ON - Click to disable" : "Hand Control OFF - Click to enable";
+    document.body.appendChild(toggleBtn);
+    
+    // ========== CREATE CAMERA POPUP ==========
+    const cameraPopup = document.createElement('div');
+    cameraPopup.style.cssText = `
+        position: fixed;
+        bottom: 150px;
+        right: 20px;
+        width: 180px;
+        height: 135px;
+        border-radius: 12px;
+        border: 2px solid #3399ff;
+        background: #000;
+        z-index: 999999;
+        overflow: hidden;
+        display: ${isCameraVisible && isEnabled ? 'block' : 'none'};
+        cursor: grab;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    `;
+    
+    const dragHeader = document.createElement('div');
+    dragHeader.style.cssText = `position:absolute;top:0;left:0;right:0;height:22px;background:#3399ff;cursor:grab;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;`;
+    dragHeader.innerHTML = '📹 DRAG ME';
+    cameraPopup.appendChild(dragHeader);
+    
+    popupVideo = document.createElement('video');
+    popupVideo.autoplay = true;
+    popupVideo.muted = true;
+    popupVideo.style.cssText = `width:100%;height:calc(100% - 22px);object-fit:cover;transform:scaleX(-1);position:absolute;top:22px;left:0;`;
+    cameraPopup.appendChild(popupVideo);
+    document.body.appendChild(cameraPopup);
+    
+    // ========== CREATE CANVAS FOR 3D HAND ==========
+    canvas = document.createElement('canvas');
+    canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999998;display:${isHandVisible && isEnabled ? 'block' : 'none'};`;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    ctx = canvas.getContext('2d');
+    
+    // ========== DRAG CAMERA ==========
+    let isDragging = false;
+    let dragOffsetX, dragOffsetY;
+    
+    dragHeader.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragOffsetX = e.clientX - cameraPopup.offsetLeft;
+        dragOffsetY = e.clientY - cameraPopup.offsetTop;
+        e.preventDefault();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if(isDragging) {
+            let newLeft = e.clientX - dragOffsetX;
+            let newTop = e.clientY - dragOffsetY;
+            newLeft = Math.max(0, Math.min(window.innerWidth - cameraPopup.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - cameraPopup.offsetHeight, newTop));
+            cameraPopup.style.left = newLeft + 'px';
+            cameraPopup.style.top = newTop + 'px';
+            cameraPopup.style.right = 'auto';
+            cameraPopup.style.bottom = 'auto';
+        }
+    });
+    
+    document.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    
+    // ========== DRAW HAND STYLES ==========
+    function drawHand3D(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    const perpX = Math.sin(angle) * 7;
+                    const perpY = -Math.cos(angle) * 7;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x - perpX, p1.y - perpY);
+                    ctx.lineTo(p1.x + perpX, p1.y + perpY);
+                    ctx.lineTo(p2.x + perpX, p2.y + perpY);
+                    ctx.lineTo(p2.x - perpX, p2.y - perpY);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(51,153,255,0.7)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(100,200,255,0.8)';
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = 'rgba(51,153,255,0.8)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(p.x - 1, p.y - 1, 2, 0, 2 * Math.PI);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHandGlow(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#3399ff';
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#00ccff';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#00ccff';
+                ctx.fill();
+            }
+        }
+        ctx.shadowBlur = 0;
+    }
+    
+    function drawHandWire(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#3399ff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI);
+                ctx.fillStyle = '#3399ff';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHand() {
+        if(!lastLandmarks || !isHandVisible) return;
+        if(handStyle === '3d') drawHand3D(lastLandmarks);
+        else if(handStyle === 'glow') drawHandGlow(lastLandmarks);
+        else drawHandWire(lastLandmarks);
+    }
+    
+    // ========== CLICK SIMULATION ==========
+    function simulateClick(element, x, y) {
+        if(!element) return;
+        try {
+            element.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: x, clientY: y}));
+            if(typeof element.click === 'function') element.click();
+            ctx.fillStyle = 'rgba(51,153,255,0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(() => ctx.clearRect(0, 0, canvas.width, canvas.height), 100);
+        } catch(e) {}
+    }
+    
+    // ========== SCROLL FUNCTIONS ==========
+    function stopScroll() { if(scrollInterval) clearInterval(scrollInterval); scrollInterval = null; }
+    function startVerticalScroll(d) { stopScroll(); scrollInterval = setInterval(() => window.scrollBy({top: d, behavior: 'smooth'}), 16); }
+    
+    // ========== PAGE SWIPE ==========
+    let lastSwipeTime = 0;
+    function handlePageSwipe(direction) {
+        if(!isPhonePage) return;
+        const swipeContainer = document.getElementById('swipeContainer');
+        if(swipeContainer) {
+            const currentScroll = swipeContainer.scrollLeft;
+            const pageWidth = swipeContainer.clientWidth;
+            const currentPage = Math.round(currentScroll / pageWidth);
+            if(direction === 'left' && currentPage < 1) {
+                swipeContainer.scrollTo({ left: (currentPage + 1) * pageWidth, behavior: 'smooth' });
+                showToast('➡️ Next page', 500);
+            } else if(direction === 'right' && currentPage > 0) {
+                swipeContainer.scrollTo({ left: (currentPage - 1) * pageWidth, behavior: 'smooth' });
+                showToast('⬅️ Previous page', 500);
+            }
+        }
+    }
+    
+    // ========== GAME TILT ==========
+    function handleGameTilt(tiltX, tiltY) {
+        if(!isGamePage) return;
+        const tiltEvent = new CustomEvent('handTilt', { detail: { x: tiltX, y: tiltY } });
+        window.dispatchEvent(tiltEvent);
+        if(window.updateShooterTilt) window.updateShooterTilt(tiltX);
+    }
+    
+    // ========== TOAST ==========
+    function showToast(msg, duration = 2000) {
+        const existing = document.querySelector('.hand-toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'hand-toast';
+        toast.style.cssText = `position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);backdrop-filter:blur(20px);padding:8px 20px;border-radius:30px;color:white;font-size:12px;z-index:1000003;white-space:nowrap;`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+    
+    // ========== UPDATE UI ==========
+    function updateGestureUI(emoji, name) {
+        const emojiEl = document.getElementById('gestureEmoji');
+        const nameEl = document.getElementById('gestureName');
+        if(emojiEl) emojiEl.innerHTML = emoji;
+        if(nameEl) nameEl.innerHTML = name;
+        toggleBtn.innerHTML = emoji;
+        updateCursorEmoji(emoji);
+    }
+    
+    // ========== START TRACKING ==========
+    async function startHandTracking() {
+        if(isTrackingInitialized) return;
+        isTrackingInitialized = true;
+        
+        if(!window.Hands) {
+            showToast('🖐️ Loading hand tracking...', 1000);
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js'; s.onload = r; document.head.appendChild(s); });
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js'; s.onload = r; document.head.appendChild(s); });
+        }
+        
+        if(!window.Hands) {
+            showToast('❌ Failed to load hand tracking', 3000);
+            return;
+        }
+        
+        handsInstance = new Hands({ locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + f });
+        handsInstance.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        
+        let lastPinch = false, lastClickTime = 0;
+        const COOLDOWN = 300;
+        
+        handsInstance.onResults((r) => {
+            if(!isEnabled) return;
+            if(r.multiHandLandmarks && r.multiHandLandmarks[0]) {
+                const lm = r.multiHandLandmarks[0];
+                lastLandmarks = r.multiHandLandmarks[0];
+                const idx = lm[8], thumb = lm[4], idxMcp = lm[5], mid = lm[12], midMcp = lm[9], ring = lm[16], ringMcp = lm[13], pinky = lm[20], wrist = lm[0];
+                
+                if(isHandVisible) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    drawHand();
+                }
+                
+                let clickX = Math.min(window.innerWidth-10, Math.max(10, (1 - idx.x) * window.innerWidth));
+                let clickY = Math.min(window.innerHeight-10, Math.max(10, idx.y * window.innerHeight));
+                
+                updateCursorPosition(clickX, clickY);
+                
+                let indexUp = idx.y < idxMcp.y;
+                let middleUp = mid.y < midMcp.y;
+                let ringUp = ring.y < ringMcp.y;
+                let pinkyUp = pinky.y < midMcp.y;
+                let fingersUp = (indexUp?1:0) + (middleUp?1:0) + (ringUp?1:0) + (pinkyUp?1:0);
+                let isPinch = Math.hypot(thumb.x - idx.x, thumb.y - idx.y) < 0.045;
+                let isHorns = indexUp && pinkyUp && !middleUp && !ringUp;
+                
+                let handX = idx.x;
+                let handSpeed = Math.abs(handX - lastHandX);
+                let isSwipe = handSpeed > 0.03 && fingersUp === 2;
+                lastHandX = handX;
+                
+                let tiltX = wrist.x - idx.x;
+                let tiltY = wrist.y - idx.y;
+                
+                let emoji = '🖐️';
+                let name = 'No gesture';
+                
+                if(isPinch) { emoji = '🔫'; name = 'Pinch - Click'; }
+                else if(isHorns) { emoji = '🤘'; name = 'Horns - Tilt Mode'; handleGameTilt(tiltX, tiltY); }
+                else if(isSwipe && (Date.now() - lastSwipeTime) > 500) {
+                    lastSwipeTime = Date.now();
+                    if(handX < lastHandX - 0.02) { emoji = '🫲'; name = 'Swipe Left'; handlePageSwipe('left'); }
+                    else if(handX > lastHandX + 0.02) { emoji = '🫱'; name = 'Swipe Right'; handlePageSwipe('right'); }
+                }
+                else if(fingersUp === 1 && indexUp) { emoji = '✋'; name = 'Point - Move cursor'; }
+                else if(fingersUp === 2 && indexUp && middleUp) { emoji = '✌️'; name = 'Two Fingers - Scroll Down'; }
+                else if(fingersUp >= 3 && indexUp && middleUp && ringUp) { emoji = '🖖'; name = 'Three Fingers - Scroll Up'; }
+                else if(fingersUp === 0) { emoji = '✊'; name = 'Fist - Stop'; }
+                
+                updateGestureUI(emoji, name);
+                
+                if(isPinch && !lastPinch && (Date.now() - lastClickTime) > COOLDOWN) {
+                    lastClickTime = Date.now();
+                    let elements = document.elementsFromPoint(clickX, clickY);
+                    for(let el of elements) {
+                        if(el !== canvas && el !== cameraPopup && el !== toggleBtn && el !== controlPanel && el !== cursorElement) {
+                            simulateClick(el, clickX, clickY);
+                            break;
+                        }
+                    }
+                }
+                
+                if(emoji === '✌️' && currentGesture !== 'TWO') { stopScroll(); startVerticalScroll(30); currentGesture = 'TWO'; }
+                else if(emoji === '🖖' && currentGesture !== 'THREE') { stopScroll(); startVerticalScroll(-30); currentGesture = 'THREE'; }
+                else if(emoji === '✊' && currentGesture !== 'FIST') { stopScroll(); currentGesture = 'FIST'; }
+                else if(emoji === '✋' && currentGesture !== 'POINT') { stopScroll(); currentGesture = 'POINT'; }
+                
+                lastPinch = isPinch;
+            } else {
+                if(ctx && isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stopScroll(); currentGesture = '';
+                updateGestureUI('🖐️', 'No hand detected');
+                updateCursorPosition(-100, -100);
+            }
+        });
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            popupVideo.srcObject = stream;
+            cameraInstance = new Camera(popupVideo, {
+                onFrame: async () => { if(handsInstance && popupVideo.readyState >= 2 && isEnabled) await handsInstance.send({ image: popupVideo }); },
+                width: 640, height: 480
+            });
+            cameraInstance.start();
+            showToast('✅ Hand tracking active! Wave your hand', 3000);
+        } catch(e) { 
+            showToast('❌ Camera access denied. Please allow camera', 3000);
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+        }
+    }
+    
+    // ========== CREATE CURSOR ==========
+    createCursor();
+    
+    // ========== PANEL CONTROLS ==========
+    let panelMinimized = false;
+    
+    document.getElementById('minimizePanelBtn')?.addEventListener('click', () => {
+        const content = document.getElementById('panelContent');
+        if(panelMinimized) {
+            content.style.display = 'block';
+            document.getElementById('minimizePanelBtn').innerHTML = '−';
+            panelMinimized = false;
+        } else {
+            content.style.display = 'none';
+            document.getElementById('minimizePanelBtn').innerHTML = '+';
+            panelMinimized = true;
+        }
+    });
+    
+    document.getElementById('closePanelBtn')?.addEventListener('click', () => { controlPanel.style.display = 'none'; });
+    
+    // ========== TOGGLE BUTTON CLICK ==========
+    toggleBtn.addEventListener('click', () => {
+        if(isEnabled) {
+            // Disable hand control
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Hand Control Disabled', 1500);
+        } else {
+            // Enable - Only show permission if on main page, else show message
+            if(isMainPage) {
+                showPermissionDialog(() => {
+                    toggleBtn.style.border = '2px solid #00ff88';
+                    toggleBtn.innerHTML = '🔫';
+                });
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            }
+        }
+    });
+    
+    // Right-click to show panel (only if enabled)
+    toggleBtn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if(isEnabled) {
+            controlPanel.style.display = controlPanel.style.display === 'none' ? 'block' : 'none';
+        } else {
+            if(isMainPage) {
+                showToast('⚠️ Enable Hand Control first to access settings', 2000);
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 2000);
+            }
+        }
+    });
+    
+    // Panel buttons
+    document.getElementById('toggleCameraPanelBtn')?.addEventListener('click', () => {
+        isCameraVisible = !isCameraVisible;
+        localStorage.setItem('handControlCamera', isCameraVisible);
+        cameraPopup.style.display = (isCameraVisible && isEnabled) ? 'block' : 'none';
+        document.getElementById('toggleCameraPanelBtn').textContent = isCameraVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleHandPanelBtn')?.addEventListener('click', () => {
+        isHandVisible = !isHandVisible;
+        localStorage.setItem('handControlHand', isHandVisible);
+        canvas.style.display = (isHandVisible && isEnabled) ? 'block' : 'none';
+        if(!isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('toggleHandPanelBtn').textContent = isHandVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleCursorPanelBtn')?.addEventListener('click', () => {
+        isCursorVisible = !isCursorVisible;
+        localStorage.setItem('handControlCursor', isCursorVisible);
+        toggleCursor(isCursorVisible);
+        document.getElementById('toggleCursorPanelBtn').textContent = isCursorVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('style3dBtn')?.addEventListener('click', () => {
+        handStyle = '3d'; localStorage.setItem('handControlStyle', '3d');
+        document.getElementById('style3dBtn').style.background = '#3399ff';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('3D Hand Style', 1000);
+    });
+    
+    document.getElementById('styleGlowBtn')?.addEventListener('click', () => {
+        handStyle = 'glow'; localStorage.setItem('handControlStyle', 'glow');
+        document.getElementById('styleGlowBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Glow Hand Style', 1000);
+    });
+    
+    document.getElementById('styleWireBtn')?.addEventListener('click', () => {
+        handStyle = 'wire'; localStorage.setItem('handControlStyle', 'wire');
+        document.getElementById('styleWireBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Wire Hand Style', 1000);
+    });
+    
+    document.getElementById('disableControlPanelBtn')?.addEventListener('click', () => {
+        isEnabled = false;
+        localStorage.setItem('handControlEnabled', 'false');
+        cameraPopup.style.display = 'none';
+        canvas.style.display = 'none';
+        toggleCursor(false);
+        toggleBtn.style.border = '2px solid #3399ff';
+        toggleBtn.innerHTML = '🖐️';
+        stopScroll();
+        controlPanel.style.display = 'none';
+        showToast('🔴 Hand Control Disabled', 1500);
+    });
+    
+    // ========== INITIALIZE ==========
+    // If already enabled, start tracking
+    if(isEnabled && !isTrackingInitialized) {
+        startHandTracking();
+        if(isCameraVisible) cameraPopup.style.display = 'block';
+        if(isHandVisible) canvas.style.display = 'block';
+        if(isCursorVisible) toggleCursor(true);
+        toggleBtn.style.border = '2px solid #00ff88';
+        toggleBtn.innerHTML = '🔫';
+    }
+    
+    // ESC to disable
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape' && isEnabled) {
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Disabled (ESC)', 1500);
+        }
+    });
+    
+    window.updateShooterTilt = function(tiltX) {
+        const shooterGame = document.querySelector('#shooterCanvas');
+        if(shooterGame && window.updateShooterWithTilt) {
+            window.updateShooterWithTilt(tiltX * 10);
+        }
+    };
+    
+    // Log status
+    if(isMainPage) {
+        console.log('Hand Control Ready - Click the button to enable (Main Page)');
+    } else {
+        console.log('Hand Control Ready - Enable from Home/Phone page first');
+    }
+})();
+</script>
+</body>
+</html>

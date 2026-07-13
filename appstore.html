@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Online App Store | Avakin Phone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300,400,500,600,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Hide scrollbars everywhere */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* For Firefox and other browsers */
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 30% 40%, #1a1a2e, #0a0a15);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 780px;
+            background: linear-gradient(180deg, rgba(15,15,26,0.85), rgba(10,10,18,0.9)), url('https://cdn.phototourl.com/free/2026-04-14-dff78e83-c2cf-4130-ad5a-45298a9b575b.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 48px;
+            position: relative;
+            box-shadow: 0 0 0 6px #2c2c2e, 0 0 0 10px #1c1c1e, 0 30px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .camera-punch {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            background: #000;
+            border-radius: 50%;
+            z-index: 100;
+            box-shadow: inset 0 0 0 2px #2a2a2a;
+        }
+        .camera-inner {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 35% 35%, #1a1a2e, #0a0a15);
+            border-radius: 50%;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 50px 24px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            background: transparent;
+        }
+
+        .header {
+            padding: 5px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+        .header h1 i {
+            color: #00f3ff;
+        }
+        .header p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 4px;
+        }
+
+        .search-section {
+            padding: 0 20px 12px;
+        }
+        .search-bar {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 12px;
+        }
+        .search-bar i {
+            color: #00f3ff;
+            font-size: 14px;
+        }
+        .search-bar input {
+            background: none;
+            border: none;
+            color: white;
+            flex: 1;
+            outline: none;
+            font-size: 13px;
+        }
+        .search-bar button {
+            background: linear-gradient(135deg, #00f3ff, #ff00ff);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .filter-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            padding-bottom: 4px;
+        }
+        .filter-chip {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .filter-chip.active {
+            background: linear-gradient(135deg, #00f3ff, #ff00ff);
+            color: white;
+        }
+
+        .apps-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 16px 10px;
+        }
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            padding-bottom: 20px;
+        }
+
+        .store-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 14px 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .store-card:active {
+            transform: scale(0.97);
+        }
+        .store-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .store-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #2c3e66, #1a1a3e);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: white;
+        }
+        .store-info {
+            flex: 1;
+        }
+        .store-name {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .store-cat {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            text-transform: capitalize;
+        }
+        .store-desc {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            margin: 8px 0;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .install-badge {
+            display: inline-block;
+            background: rgba(0,243,255,0.2);
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 9px;
+            color: #00f3ff;
+            margin-top: 6px;
+        }
+
+        .bottom-bar {
+            padding: 12px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.3);
+        }
+        .bottom-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .bottom-btn i {
+            font-size: 18px;
+        }
+        .bottom-btn:active {
+            color: #00f3ff;
+        }
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 100px;
+        }
+
+        /* Detail Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(30px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .detail-card {
+            background: rgba(20,20,40,0.98);
+            border-radius: 32px;
+            width: 90%;
+            max-width: 340px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(0,243,255,0.4);
+            animation: slideUp 0.3s ease;
+        }
+        .detail-header {
+            position: relative;
+            border-radius: 32px 32px 0 0;
+            overflow: hidden;
+        }
+        .detail-banner {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #00f3ff, #ff00ff);
+        }
+        .detail-icon {
+            position: absolute;
+            bottom: -30px;
+            left: 20px;
+            width: 70px;
+            height: 70px;
+            background: #1a1a2e;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            border: 3px solid rgba(0,243,255,0.6);
+        }
+        .detail-content {
+            padding: 40px 20px 20px;
+        }
+        .detail-title {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .detail-cat {
+            color: #00f3ff;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-transform: capitalize;
+        }
+        .detail-desc {
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .detail-url {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 16px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            word-break: break-all;
+            margin-bottom: 20px;
+        }
+        .detail-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .detail-install {
+            flex: 1;
+            background: linear-gradient(135deg, #00f3ff, #ff00ff);
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .detail-close {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-size: 12px;
+            z-index: 3000;
+        }
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.4);
+        }
+        .loading {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 40px;
+            color: #00f3ff;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .apps-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .detail-card::-webkit-scrollbar {
+            width: 3px;
+        }
+    </style>
+</head>
+<body>
+<div class="phone-frame">
+    <div class="camera-punch"><div class="camera-inner"></div></div>
+    <div class="status-bar">
+        <span id="time">9:41</span>
+        <div><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <span>🔋 87%</span></div>
+    </div>
+
+    <div class="header">
+        <h1><i class="fas fa-globe"></i> Online Store</h1>
+        <p>Search any web app · Tap for details</p>
+    </div>
+
+    <div class="search-section">
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search YouTube, Netflix, ChatGPT...">
+            <button id="searchBtn"><i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="filter-scroll" id="filterList"></div>
+    </div>
+
+    <div class="apps-container">
+        <div class="apps-grid" id="appsGrid"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <button class="bottom-btn" id="resetBtn"><i class="fas fa-fire"></i><span>Trending</span></button>
+        <button class="bottom-btn" id="customUrlBtn"><i class="fas fa-link"></i><span>Custom URL</span></button>
+        <button class="bottom-btn" onclick="goBackToManager()"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+    </div>
+    <div class="home-indicator"></div>
+</div>
+
+<!-- App Detail Modal -->
+<div class="modal" id="detailModal">
+    <div class="detail-card">
+        <div class="detail-header">
+            <img class="detail-banner" id="detailBanner" src="" alt="banner">
+            <div class="detail-icon" id="detailIcon"><i class="fas fa-apple"></i></div>
+        </div>
+        <div class="detail-content">
+            <div class="detail-title" id="detailTitle">App Name</div>
+            <div class="detail-cat" id="detailCat">Category</div>
+            <div class="detail-desc" id="detailDesc">Description will appear here...</div>
+            <div class="detail-url" id="detailUrl">url.com</div>
+            <div class="detail-buttons">
+                <button class="detail-install" id="detailInstallBtn"><i class="fas fa-download"></i> Install</button>
+                <button class="detail-close" id="closeDetailBtn">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom URL Modal -->
+<div class="modal" id="urlModal">
+    <div class="detail-card" style="padding: 20px;">
+        <h3 style="color:white; margin-bottom: 15px;"><i class="fas fa-link"></i> Install Any Website</h3>
+        <input type="text" id="customAppName" placeholder="App Name (e.g., My App)" style="width:100%; padding:12px; margin-bottom:10px; background:rgba(255,255,255,0.1); border:1px solid #00f3ff; border-radius:20px; color:white;">
+        <input type="url" id="customAppUrl" placeholder="Website URL (https://...)" style="width:100%; padding:12px; margin-bottom:10px; background:rgba(255,255,255,0.1); border:1px solid #00f3ff; border-radius:20px; color:white;">
+        <select id="customAppCat" style="width:100%; padding:12px; margin-bottom:15px; background:rgba(255,255,255,0.1); border:1px solid #00f3ff; border-radius:20px; color:white;">
+            <option value="tools">Tools</option>
+            <option value="social">Social</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="other">Other</option>
+        </select>
+        <div class="detail-buttons">
+            <button id="confirmCustomBtn" style="flex:1; background:linear-gradient(135deg,#00f3ff,#ff00ff); border:none; padding:12px; border-radius:30px; color:white; font-weight:bold;">Install</button>
+            <button id="closeUrlModalBtn" style="background:rgba(255,255,255,0.1); border:none; padding:12px 20px; border-radius:30px; color:white;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== HUGE DATABASE OF 300+ WEB APPS (searchable, with images & details) ==========
+    const STORE_APPS = [
+    // ========== GOOGLE APPS (22 apps) ==========
+    { id: "google_search", name: "Google Search", url: "https://google.com", cat: "tools", icon: "fab fa-google", color: "#4285f4", desc: "Search the entire web instantly." },
+    { id: "gmail", name: "Gmail", url: "https://gmail.com", cat: "tools", icon: "fas fa-envelope", color: "#ea4335", desc: "Email service by Google." },
+    { id: "google_drive", name: "Google Drive", url: "https://drive.google.com", cat: "tools", icon: "fab fa-google-drive", color: "#4285f4", desc: "Cloud storage for all your files." },
+    { id: "google_docs", name: "Google Docs", url: "https://docs.google.com", cat: "tools", icon: "fas fa-file-alt", color: "#4285f4", desc: "Create and edit documents online." },
+    { id: "google_sheets", name: "Google Sheets", url: "https://sheets.google.com", cat: "tools", icon: "fas fa-table", color: "#0f9d58", desc: "Spreadsheets for data and calculations." },
+    { id: "google_slides", name: "Google Slides", url: "https://slides.google.com", cat: "tools", icon: "fas fa-chalkboard", color: "#f4b400", desc: "Create presentations online." },
+    { id: "google_calendar", name: "Google Calendar", url: "https://calendar.google.com", cat: "tools", icon: "fas fa-calendar-alt", color: "#4285f4", desc: "Schedule and manage your time." },
+    { id: "google_meet", name: "Google Meet", url: "https://meet.google.com", cat: "tools", icon: "fas fa-video", color: "#0f9d58", desc: "Video meetings and classes." },
+    { id: "google_classroom", name: "Google Classroom", url: "https://classroom.google.com", cat: "tools", icon: "fas fa-chalkboard-user", color: "#0f9d58", desc: "Online learning platform." },
+    { id: "google_maps", name: "Google Maps", url: "https://maps.google.com", cat: "tools", icon: "fas fa-map-marker-alt", color: "#34a853", desc: "Navigation and exploration." },
+    { id: "google_translate", name: "Google Translate", url: "https://translate.google.com", cat: "tools", icon: "fas fa-language", color: "#4285f4", desc: "Translate between languages." },
+    { id: "google_photos", name: "Google Photos", url: "https://photos.google.com", cat: "tools", icon: "fas fa-images", color: "#ea4335", desc: "Backup and organize photos." },
+    { id: "google_keep", name: "Google Keep", url: "https://keep.google.com", cat: "tools", icon: "fas fa-sticky-note", color: "#f4b400", desc: "Notes and lists." },
+    { id: "google_tasks", name: "Google Tasks", url: "https://tasks.google.com", cat: "tools", icon: "fas fa-check-square", color: "#4285f4", desc: "Task management." },
+    { id: "google_forms", name: "Google Forms", url: "https://forms.google.com", cat: "tools", icon: "fas fa-poll", color: "#0f9d58", desc: "Create surveys and quizzes." },
+    { id: "google_sites", name: "Google Sites", url: "https://sites.google.com", cat: "tools", icon: "fas fa-globe", color: "#4285f4", desc: "Create websites easily." },
+    { id: "google_scholar", name: "Google Scholar", url: "https://scholar.google.com", cat: "tools", icon: "fas fa-graduation-cap", color: "#4285f4", desc: "Search academic papers." },
+    { id: "google_books", name: "Google Books", url: "https://books.google.com", cat: "tools", icon: "fas fa-book", color: "#4285f4", desc: "Search and read books." },
+    { id: "youtube", name: "YouTube", url: "https://youtube.com", cat: "entertainment", icon: "fab fa-youtube", color: "#ff0000", desc: "Watch educational videos and tutorials." },
+    { id: "youtube_study", name: "YouTube Study", url: "https://youtube.com/education", cat: "entertainment", icon: "fab fa-youtube", color: "#ff0000", desc: "Educational content and lectures." },
+    { id: "google_news", name: "Google News", url: "https://news.google.com", cat: "tools", icon: "fas fa-newspaper", color: "#4285f4", desc: "Latest news and updates." },
+    { id: "google_fonts", name: "Google Fonts", url: "https://fonts.google.com", cat: "tools", icon: "fas fa-font", color: "#4285f4", desc: "Free web fonts." },
+
+    // ========== B.TECH / ENGINEERING STUDENT APPS (40 apps) ==========
+    { id: "github", name: "GitHub", url: "https://github.com", cat: "tools", icon: "fab fa-github", color: "#333", desc: "Code hosting and collaboration." },
+    { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com", cat: "tools", icon: "fab fa-stack-overflow", color: "#f48024", desc: "Programming Q&A community." },
+    { id: "leetcode", name: "LeetCode", url: "https://leetcode.com", cat: "tools", icon: "fas fa-code", color: "#ffa116", desc: "Coding interview preparation." },
+    { id: "hackerrank", name: "HackerRank", url: "https://hackerrank.com", cat: "tools", icon: "fas fa-laptop-code", color: "#00ea64", desc: "Coding challenges and skills." },
+    { id: "codeforces", name: "Codeforces", url: "https://codeforces.com", cat: "tools", icon: "fas fa-trophy", color: "#ff0000", desc: "Competitive programming." },
+    { id: "geeksforgeeks", name: "GeeksforGeeks", url: "https://geeksforgeeks.org", cat: "tools", icon: "fas fa-laptop", color: "#0f9d58", desc: "DSA and coding tutorials." },
+    { id: "w3schools", name: "W3Schools", url: "https://w3schools.com", cat: "tools", icon: "fab fa-html5", color: "#04aa6d", desc: "Web development tutorials." },
+    { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org", cat: "tools", icon: "fab fa-firefox", color: "#000", desc: "Web development documentation." },
+    { id: "chatgpt", name: "ChatGPT", url: "https://chat.openai.com", cat: "tools", icon: "fas fa-robot", color: "#10a37f", desc: "AI assistant for coding and learning." },
+    { id: "claude", name: "Claude AI", url: "https://claude.ai", cat: "tools", icon: "fas fa-brain", color: "#7c3aed", desc: "AI assistant for complex tasks." },
+    { id: "gemini", name: "Google Gemini", url: "https://gemini.google.com", cat: "tools", icon: "fab fa-google", color: "#4285f4", desc: "Google's AI assistant." },
+    { id: "perplexity", name: "Perplexity AI", url: "https://perplexity.ai", cat: "tools", icon: "fas fa-search", color: "#000", desc: "AI-powered search engine." },
+    { id: "replit", name: "Replit", url: "https://replit.com", cat: "tools", icon: "fas fa-code", color: "#f26207", desc: "Online coding environment." },
+    { id: "codesandbox", name: "CodeSandbox", url: "https://codesandbox.io", cat: "tools", icon: "fas fa-cube", color: "#151515", desc: "Online code editor." },
+    { id: "codepen", name: "CodePen", url: "https://codepen.io", cat: "tools", icon: "fab fa-codepen", color: "#000", desc: "Frontend development playground." },
+    { id: "figma", name: "Figma", url: "https://figma.com", cat: "tools", icon: "fab fa-figma", color: "#f24e1e", desc: "UI/UX design tool." },
+    { id: "canva", name: "Canva", url: "https://canva.com", cat: "tools", icon: "fas fa-palette", color: "#00c4cc", desc: "Design presentations and graphics." },
+    { id: "notion", name: "Notion", url: "https://notion.so", cat: "tools", icon: "fas fa-tasks", color: "#000", desc: "All-in-one workspace." },
+    { id: "obsidian", name: "Obsidian", url: "https://obsidian.md", cat: "tools", icon: "fas fa-brain", color: "#7c3aed", desc: "Knowledge base and notes." },
+    { id: "drawio", name: "Draw.io", url: "https://draw.io", cat: "tools", icon: "fas fa-project-diagram", color: "#f08705", desc: "Create diagrams and flowcharts." },
+    { id: "lucidchart", name: "Lucidchart", url: "https://lucidchart.com", cat: "tools", icon: "fas fa-chart-line", color: "#f48024", desc: "Diagramming and visual collaboration." },
+    { id: "overleaf", name: "Overleaf", url: "https://overleaf.com", cat: "tools", icon: "fas fa-file-alt", color: "#47a141", desc: "Online LaTeX editor for reports." },
+    { id: "latex", name: "LaTeX", url: "https://latex-project.org", cat: "tools", icon: "fas fa-file-pdf", color: "#008080", desc: "Document preparation system." },
+    { id: "jupyter", name: "Jupyter Notebook", url: "https://jupyter.org", cat: "tools", icon: "fas fa-book", color: "#f37626", desc: "Interactive data science notebooks." },
+    { id: "colab", name: "Google Colab", url: "https://colab.research.google.com", cat: "tools", icon: "fab fa-google", color: "#f9ab00", desc: "Free Jupyter notebooks in cloud." },
+    { id: "kaggle", name: "Kaggle", url: "https://kaggle.com", cat: "tools", icon: "fab fa-kaggle", color: "#20beff", desc: "Data science competitions." },
+    { id: "coursera", name: "Coursera", url: "https://coursera.org", cat: "tools", icon: "fas fa-graduation-cap", color: "#0056d2", desc: "Online courses from universities." },
+    { id: "udemy", name: "Udemy", url: "https://udemy.com", cat: "tools", icon: "fas fa-chalkboard", color: "#a435f0", desc: "Learn programming and skills." },
+    { id: "nptel", name: "NPTEL", url: "https://nptel.ac.in", cat: "tools", icon: "fas fa-university", color: "#ff6600", desc: "Indian engineering courses." },
+    { id: "mit_ocw", name: "MIT OpenCourseWare", url: "https://ocw.mit.edu", cat: "tools", icon: "fas fa-university", color: "#a31f34", desc: "Free MIT course materials." },
+    { id: "arxiv", name: "arXiv", url: "https://arxiv.org", cat: "tools", icon: "fas fa-file-alt", color: "#b31b1b", desc: "Research papers repository." },
+    { id: "researchgate", name: "ResearchGate", url: "https://researchgate.net", cat: "tools", icon: "fas fa-flask", color: "#00a0e5", desc: "Network for researchers." },
+    { id: "academia", name: "Academia.edu", url: "https://academia.edu", cat: "tools", icon: "fas fa-book", color: "#8a2be2", desc: "Share academic papers." },
+    { id: "zotero", name: "Zotero", url: "https://zotero.org", cat: "tools", icon: "fas fa-bookmark", color: "#cc2936", desc: "Reference management." },
+    { id: "mendeley", name: "Mendeley", url: "https://mendeley.com", cat: "tools", icon: "fas fa-book", color: "#ea4335", desc: "Reference manager and PDF reader." },
+    { id: "slack", name: "Slack", url: "https://slack.com", cat: "tools", icon: "fab fa-slack", color: "#4a154b", desc: "Team communication." },
+    { id: "discord", name: "Discord (Study Groups)", url: "https://discord.com", cat: "social", icon: "fab fa-discord", color: "#5865f2", desc: "Study group communities." },
+    { id: "telegram", name: "Telegram", url: "https://web.telegram.org", cat: "social", icon: "fab fa-telegram", color: "#26a5e4", desc: "Messaging for study groups." },
+    { id: "whatsapp", name: "WhatsApp Web", url: "https://web.whatsapp.com", cat: "social", icon: "fab fa-whatsapp", color: "#25D366", desc: "Connect with classmates." },
+    { id: "zoom", name: "Zoom", url: "https://zoom.us", cat: "tools", icon: "fas fa-video", color: "#2d8cff", desc: "Online classes and meetings." },
+
+    // ========== SCHOOL & COLLEGE STUDENT APPS (40 apps) ==========
+    { id: "khan_academy", name: "Khan Academy", url: "https://khanacademy.org", cat: "tools", icon: "fas fa-graduation-cap", color: "#14bf96", desc: "Free educational videos and practice." },
+    { id: "byjus", name: "Byju's", url: "https://byjus.com", cat: "tools", icon: "fas fa-chalkboard", color: "#813f85", desc: "Learning app for K-12." },
+    { id: "vedantu", name: "Vedantu", url: "https://vedantu.com", cat: "tools", icon: "fas fa-laptop", color: "#5e5e5e", desc: "Live online tutoring." },
+    { id: "unacademy", name: "Unacademy", url: "https://unacademy.com", cat: "tools", icon: "fas fa-graduation-cap", color: "#0c0c0c", desc: "Competitive exam preparation." },
+    { id: "catalyst", name: "Catalyst", url: "https://catalyst.nejm.org", cat: "tools", icon: "fas fa-flask", color: "#0072ce", desc: "Medical education." },
+    { id: "quizlet", name: "Quizlet", url: "https://quizlet.com", cat: "tools", icon: "fas fa-question-circle", color: "#4257b2", desc: "Flashcards and study games." },
+    { id: "anki", name: "Anki Web", url: "https://ankiweb.net", cat: "tools", icon: "fas fa-brain", color: "#000", desc: "Spaced repetition flashcards." },
+    { id: "brainscape", name: "Brainscape", url: "https://brainscape.com", cat: "tools", icon: "fas fa-brain", color: "#3cb371", desc: "Smart flashcards." },
+    { id: "cram", name: "Cram", url: "https://cram.com", cat: "tools", icon: "fas fa-cards", color: "#f4a261", desc: "Flashcard maker." },
+    { id: "wolfram", name: "Wolfram Alpha", url: "https://wolframalpha.com", cat: "tools", icon: "fas fa-calculator", color: "#dd1100", desc: "Computational knowledge engine." },
+    { id: "desmos", name: "Desmos", url: "https://desmos.com", cat: "tools", icon: "fas fa-chart-line", color: "#155799", desc: "Graphing calculator." },
+    { id: "geogebra", name: "GeoGebra", url: "https://geogebra.org", cat: "tools", icon: "fas fa-chart-line", color: "#4d8ab6", desc: "Math visualization." },
+    { id: "symbolab", name: "Symbolab", url: "https://symbolab.com", cat: "tools", icon: "fas fa-square-root-alt", color: "#fa822b", desc: "Math problem solver." },
+    { id: "mathway", name: "Mathway", url: "https://mathway.com", cat: "tools", icon: "fas fa-divide", color: "#1e90ff", desc: "Math solver with steps." },
+    { id: "phot math", name: "Photomath", url: "https://photomath.com", cat: "tools", icon: "fas fa-camera", color: "#00b0ff", desc: "Solve math by photo." },
+    { id: "grammarly", name: "Grammarly", url: "https://grammarly.com", cat: "tools", icon: "fas fa-spell-check", color: "#15c39a", desc: "Writing assistant." },
+    { id: "quillbot", name: "QuillBot", url: "https://quillbot.com", cat: "tools", icon: "fas fa-feather-alt", color: "#0066b3", desc: "Paraphrasing tool." },
+    { id: "hemingway", name: "Hemingway Editor", url: "https://hemingwayapp.com", cat: "tools", icon: "fas fa-pen-fancy", color: "#f9a825", desc: "Writing style checker." },
+    { id: "cite_this", name: "Cite This For Me", url: "https://citethisforme.com", cat: "tools", icon: "fas fa-quote-right", color: "#0066cc", desc: "Citation generator." },
+    { id: "easybib", name: "EasyBib", url: "https://easybib.com", cat: "tools", icon: "fas fa-book", color: "#0066cc", desc: "Bibliography maker." },
+    { id: "purdue_owl", name: "Purdue OWL", url: "https://owl.purdue.edu", cat: "tools", icon: "fas fa-feather", color: "#000", desc: "Writing and citation guide." },
+    { id: "dictionary", name: "Dictionary.com", url: "https://dictionary.com", cat: "tools", icon: "fas fa-book", color: "#0066cc", desc: "English dictionary." },
+    { id: "thesaurus", name: "Thesaurus.com", url: "https://thesaurus.com", cat: "tools", icon: "fas fa-tags", color: "#0066cc", desc: "Synonyms and antonyms." },
+    { id: "merriam", name: "Merriam-Webster", url: "https://merriam-webster.com", cat: "tools", icon: "fas fa-book", color: "#0d3b66", desc: "Dictionary and thesaurus." },
+    { id: "oxford", name: "Oxford Learner's", url: "https://oxfordlearnersdictionaries.com", cat: "tools", icon: "fas fa-graduation-cap", color: "#003366", desc: "Learner's dictionary." },
+    { id: "cambridge", name: "Cambridge Dictionary", url: "https://dictionary.cambridge.org", cat: "tools", icon: "fas fa-book", color: "#003399", desc: "English dictionary." },
+    { id: "ted", name: "TED Talks", url: "https://ted.com", cat: "entertainment", icon: "fas fa-microphone", color: "#e62b1e", desc: "Educational talks." },
+    { id: "coursera", name: "Coursera", url: "https://coursera.org", cat: "tools", icon: "fas fa-graduation-cap", color: "#0056d2", desc: "Online courses." },
+    { id: "edx", name: "edX", url: "https://edx.org", cat: "tools", icon: "fas fa-university", color: "#022b31", desc: "University courses." },
+    { id: "futurelearn", name: "FutureLearn", url: "https://futurelearn.com", cat: "tools", icon: "fas fa-laptop", color: "#006c9e", desc: "Online learning platform." },
+    { id: "swayam", name: "SWAYAM", url: "https://swayam.gov.in", cat: "tools", icon: "fas fa-chalkboard", color: "#ff9933", desc: "Indian online courses." },
+    { id: "diploma", name: "Diploma in CS", url: "https://www.diplomaincomputerscience.com", cat: "tools", icon: "fas fa-laptop-code", color: "#2c3e50", desc: "CS diploma resources." },
+    { id: "freecodecamp", name: "freeCodeCamp", url: "https://freecodecamp.org", cat: "tools", icon: "fab fa-free-code-camp", color: "#0a0a23", desc: "Learn to code free." },
+    { id: "theodin", name: "The Odin Project", url: "https://theodinproject.com", cat: "tools", icon: "fas fa-book-open", color: "#3b82f6", desc: "Full-stack curriculum." },
+    { id: "codecademy", name: "Codecademy", url: "https://codecademy.com", cat: "tools", icon: "fas fa-code", color: "#1e3a8a", desc: "Interactive coding lessons." },
+    { id: "sololearn", name: "SoloLearn", url: "https://sololearn.com", cat: "tools", icon: "fas fa-mobile-alt", color: "#ff9100", desc: "Learn coding on mobile." },
+    { id: "programiz", name: "Programiz", url: "https://programiz.com", cat: "tools", icon: "fas fa-terminal", color: "#4c9aff", desc: "Python and programming tutorials." },
+    { id: "tutorialspoint", name: "TutorialsPoint", url: "https://tutorialspoint.com", cat: "tools", icon: "fas fa-book", color: "#3a6ea5", desc: "Programming tutorials." },
+    { id: "javapoint", name: "Javatpoint", url: "https://javatpoint.com", cat: "tools", icon: "fab fa-java", color: "#dc9a2c", desc: "Java and tech tutorials." },
+    { id: "scaler", name: "Scaler", url: "https://scaler.com", cat: "tools", icon: "fas fa-chart-line", color: "#20b2aa", desc: "Tech interview prep." },
+
+    // ========== SOCIAL & OTHER USEFUL APPS (20 apps) ==========
+    { id: "instagram", name: "Instagram", url: "https://instagram.com", cat: "social", icon: "fab fa-instagram", color: "#e4405f", desc: "Connect with friends." },
+    { id: "twitter", name: "Twitter/X", url: "https://twitter.com", cat: "social", icon: "fab fa-twitter", color: "#1da1f2", desc: "News and updates." },
+    { id: "linkedin", name: "LinkedIn", url: "https://linkedin.com", cat: "social", icon: "fab fa-linkedin", color: "#0a66c2", desc: "Professional networking." },
+    { id: "reddit", name: "Reddit", url: "https://reddit.com", cat: "social", icon: "fab fa-reddit-alien", color: "#ff4500", desc: "Student communities." },
+    { id: "pinterest", name: "Pinterest", url: "https://pinterest.com", cat: "social", icon: "fab fa-pinterest", color: "#bd081c", desc: "Study inspiration." },
+    { id: "medium", name: "Medium", url: "https://medium.com", cat: "tools", icon: "fab fa-medium", color: "#00ab6c", desc: "Tech articles and blogs." },
+    { id: "devto", name: "Dev.to", url: "https://dev.to", cat: "tools", icon: "fab fa-dev", color: "#000", desc: "Developer community." },
+    { id: "hashnode", name: "Hashnode", url: "https://hashnode.com", cat: "tools", icon: "fas fa-blog", color: "#2962ff", desc: "Blogging for developers." },
+    { id: "producthunt", name: "Product Hunt", url: "https://producthunt.com", cat: "tools", icon: "fas fa-rocket", color: "#da552f", desc: "Discover new tools." },
+    { id: "amazon", name: "Amazon", url: "https://amazon.com", cat: "other", icon: "fab fa-amazon", color: "#ff9900", desc: "Buy books & supplies." },
+    { id: "flipkart", name: "Flipkart", url: "https://flipkart.com", cat: "other", icon: "fas fa-shopping-cart", color: "#2874f0", desc: "Student discounts." },
+    { id: "internshala", name: "Internshala", url: "https://internshala.com", cat: "tools", icon: "fas fa-briefcase", color: "#ff8c42", desc: "Internships for students." },
+    { id: "linkedin_jobs", name: "LinkedIn Jobs", url: "https://linkedin.com/jobs", cat: "tools", icon: "fab fa-linkedin", color: "#0a66c2", desc: "Job search for students." },
+    { id: "wellfound", name: "Wellfound", url: "https://wellfound.com", cat: "tools", icon: "fas fa-handshake", color: "#00b4d8", desc: "Startup jobs." },
+    { id: "remotive", name: "Remotive", url: "https://remotive.com", cat: "tools", icon: "fas fa-home", color: "#4c9aff", desc: "Remote jobs for students." },
+    { id: "calm", name: "Calm", url: "https://calm.com", cat: "tools", icon: "fas fa-heart", color: "#3a86ff", desc: "Mental wellness for students." },
+    { id: "headspace", name: "Headspace", url: "https://headspace.com", cat: "tools", icon: "fas fa-brain", color: "#ff7b00", desc: "Meditation and focus." },
+    { id: "forest", name: "Forest", url: "https://forestapp.cc", cat: "tools", icon: "fas fa-tree", color: "#228b22", desc: "Stay focused while studying." },
+    { id: "pomodoro", name: "Pomodoro Timer", url: "https://pomofocus.io", cat: "tools", icon: "fas fa-clock", color: "#e76f51", desc: "Study time management." },
+    { id: "todoist", name: "Todoist", url: "https://todoist.com", cat: "tools", icon: "fas fa-check-circle", color: "#e44332", desc: "Task management for students." }
+];
+
+    let currentFilter = "all";
+    let searchQuery = "";
+    let selectedApp = null;
+    let installedIds = new Set();
+
+    function loadInstalled() {
+        const saved = localStorage.getItem('phone_apps');
+        if (saved) {
+            try {
+                const apps = JSON.parse(saved);
+                installedIds.clear();
+                apps.forEach(app => {
+                    const match = STORE_APPS.find(sa => sa.name.toLowerCase() === app.name.toLowerCase());
+                    if (match) installedIds.add(match.id);
+                });
+            } catch(e) {}
+        }
+    }
+
+    function installApp(storeApp) {
+        if (installedIds.has(storeApp.id)) {
+            showToast(`⚠️ ${storeApp.name} already installed`);
+            return false;
+        }
+        let currentApps = [];
+        const saved = localStorage.getItem('phone_apps');
+        if (saved) {
+            try { currentApps = JSON.parse(saved); } catch(e) {}
+        }
+        if (currentApps.some(a => a.name.toLowerCase() === storeApp.name.toLowerCase())) {
+            installedIds.add(storeApp.id);
+            showToast(`⚠️ Already in your apps`);
+            renderStoreGrid();
+            return false;
+        }
+        const newApp = {
+            id: Date.now(),
+            name: storeApp.name,
+            url: storeApp.url,
+            icon: storeApp.icon,
+            color: storeApp.color,
+            cat: storeApp.cat,
+            date: new Date().toISOString()
+        };
+        currentApps.unshift(newApp);
+        localStorage.setItem('phone_apps', JSON.stringify(currentApps));
+        installedIds.add(storeApp.id);
+        
+        // sync category
+        let cats = [];
+        const savedCats = localStorage.getItem('phone_categories');
+        if (savedCats) { try { cats = JSON.parse(savedCats); } catch(e) {} }
+        if (!cats.includes(storeApp.cat) && storeApp.cat !== 'all') {
+            cats.push(storeApp.cat);
+            localStorage.setItem('phone_categories', JSON.stringify(cats));
+        }
+        showToast(`✅ ${storeApp.name} installed!`);
+        renderStoreGrid();
+        return true;
+    }
+
+    function renderStoreGrid() {
+        let filtered = STORE_APPS.filter(app => {
+            if (currentFilter !== "all" && app.cat !== currentFilter) return false;
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                return app.name.toLowerCase().includes(q) || app.desc.toLowerCase().includes(q);
+            }
+            return true;
+        });
+        const grid = document.getElementById('appsGrid');
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="empty-state"><i class="fas fa-search" style="font-size:48px;"></i><p>No apps found<br>Try "youtube" or "games"</p></div>`;
+            return;
+        }
+        let html = '';
+        filtered.forEach(app => {
+            const isInstalled = installedIds.has(app.id);
+            html += `
+                <div class="store-card" data-id="${app.id}">
+                    <div class="store-card-header">
+                        <div class="store-icon" style="background: linear-gradient(135deg, ${app.color}, #1a1a3e);">
+                            <i class="${app.icon}"></i>
+                        </div>
+                        <div class="store-info">
+                            <div class="store-name">${escapeHtml(app.name)}</div>
+                            <div class="store-cat">${app.cat}</div>
+                        </div>
+                    </div>
+                    <div class="store-desc">${escapeHtml(app.desc.substring(0, 60))}${app.desc.length > 60 ? '...' : ''}</div>
+                    ${isInstalled ? '<span class="install-badge"><i class="fas fa-check-circle"></i> Installed</span>' : ''}
+                </div>
+            `;
+        });
+        grid.innerHTML = html;
+        document.querySelectorAll('.store-card').forEach(card => {
+            const id = card.dataset.id;
+            const app = STORE_APPS.find(a => a.id === id);
+            if (app) {
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDetailModal(app);
+                });
+            }
+        });
+    }
+
+    function openDetailModal(app) {
+        selectedApp = app;
+        const isInstalled = installedIds.has(app.id);
+        document.getElementById('detailTitle').innerText = app.name;
+        document.getElementById('detailCat').innerHTML = `<i class="fas fa-tag"></i> ${app.cat}`;
+        document.getElementById('detailDesc').innerText = app.desc;
+        document.getElementById('detailUrl').innerHTML = `<i class="fas fa-link"></i> ${app.url}`;
+        document.getElementById('detailIcon').innerHTML = `<i class="${app.icon}"></i>`;
+        document.getElementById('detailIcon').style.background = `linear-gradient(135deg, ${app.color}, #1a1a3e)`;
+        document.getElementById('detailBanner').src = app.image || `https://logo.clearbit.com/${new URL(app.url).hostname}`;
+        document.getElementById('detailBanner').onerror = () => { document.getElementById('detailBanner').src = 'https://via.placeholder.com/400x160/1a1a2e/00f3ff?text=App'; };
+        const installBtn = document.getElementById('detailInstallBtn');
+        if (isInstalled) {
+            installBtn.innerHTML = '<i class="fas fa-check"></i> Installed';
+            installBtn.style.background = 'rgba(255,255,255,0.2)';
+            installBtn.disabled = true;
+        } else {
+            installBtn.innerHTML = '<i class="fas fa-download"></i> Install';
+            installBtn.style.background = 'linear-gradient(135deg, #00f3ff, #ff00ff)';
+            installBtn.disabled = false;
+        }
+        document.getElementById('detailModal').classList.add('active');
+    }
+
+    function closeDetailModal() {
+        document.getElementById('detailModal').classList.remove('active');
+        selectedApp = null;
+    }
+
+    function installFromDetail() {
+        if (selectedApp && !installedIds.has(selectedApp.id)) {
+            installApp(selectedApp);
+            closeDetailModal();
+        }
+    }
+
+    function renderFilters() {
+        const cats = ["all", "social", "entertainment", "tools", "other"];
+        const container = document.getElementById('filterList');
+        container.innerHTML = cats.map(cat => `<button class="filter-chip ${currentFilter === cat ? 'active' : ''}" data-filter="${cat}">${cat === 'all' ? 'All' : cat}</button>`).join('');
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                renderFilters();
+                renderStoreGrid();
+            });
+        });
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
+    }
+
+    function escapeHtml(s) { return s.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('time').innerText = `${now.getHours() % 12 || 12}:${now.getMinutes().toString().padStart(2,'0')} ${now.getHours()>=12?'PM':'AM'}`;
+    }
+    function goBackToManager() { window.location.href = 'appmanager.html'; }
+    function resetToTrending() { searchQuery = ""; document.getElementById('searchInput').value = ""; renderStoreGrid(); }
+    function openCustomUrlModal() { document.getElementById('urlModal').classList.add('active'); }
+    function closeUrlModal() { document.getElementById('urlModal').classList.remove('active'); }
+    function installCustomUrl() {
+        let name = document.getElementById('customAppName').value.trim();
+        let url = document.getElementById('customAppUrl').value.trim();
+        let cat = document.getElementById('customAppCat').value;
+        if (!name || !url) { showToast('Enter name and URL'); return; }
+        if (!url.startsWith('http')) url = 'https://' + url;
+        let icon = 'fas fa-globe';
+        let color = '#00f3ff';
+        const customApp = { id: 'custom_' + Date.now(), name, url, cat, icon, color, desc: 'Custom web app installed manually.' };
+        let currentApps = [];
+        const saved = localStorage.getItem('phone_apps');
+        if (saved) { try { currentApps = JSON.parse(saved); } catch(e) {} }
+        if (currentApps.some(a => a.name.toLowerCase() === name.toLowerCase())) { showToast('Already installed'); closeUrlModal(); return; }
+        const newApp = { id: Date.now(), name, url, icon, color, cat, date: new Date().toISOString() };
+        currentApps.unshift(newApp);
+        localStorage.setItem('phone_apps', JSON.stringify(currentApps));
+        let cats = [];
+        const savedCats = localStorage.getItem('phone_categories');
+        if (savedCats) { try { cats = JSON.parse(savedCats); } catch(e) {} }
+        if (!cats.includes(cat)) { cats.push(cat); localStorage.setItem('phone_categories', JSON.stringify(cats)); }
+        showToast(`✅ ${name} installed`);
+        closeUrlModal();
+        document.getElementById('customAppName').value = '';
+        document.getElementById('customAppUrl').value = '';
+        loadInstalled();
+        renderStoreGrid();
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        searchQuery = document.getElementById('searchInput').value;
+        renderStoreGrid();
+    });
+    document.getElementById('searchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') { searchQuery = e.target.value; renderStoreGrid(); } });
+    document.getElementById('resetBtn').addEventListener('click', resetToTrending);
+    document.getElementById('customUrlBtn').addEventListener('click', openCustomUrlModal);
+    document.getElementById('closeDetailBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailInstallBtn').addEventListener('click', installFromDetail);
+    document.getElementById('confirmCustomBtn').addEventListener('click', installCustomUrl);
+    document.getElementById('closeUrlModalBtn').addEventListener('click', closeUrlModal);
+    
+    loadInstalled();
+    renderFilters();
+    renderStoreGrid();
+    updateTime();
+    setInterval(updateTime, 60000);
+    window.goBackToManager = goBackToManager;
+</script>
+<script>
+// Universal Hand Control - Permission ONLY on index.html or phone.html
+(function() {
+    if(window.handControlActive) return;
+    window.handControlActive = true;
+    
+    // ========== GLOBAL STATE ==========
+    let isEnabled = localStorage.getItem('handControlEnabled') === 'true';
+    let isCameraVisible = localStorage.getItem('handControlCamera') !== 'false';
+    let isHandVisible = localStorage.getItem('handControlHand') !== 'false';
+    let isCursorVisible = localStorage.getItem('handControlCursor') !== 'false';
+    let handStyle = localStorage.getItem('handControlStyle') || '3d';
+    let permissionAskedOnMain = localStorage.getItem('handControlPermissionAskedOnMain') === 'true';
+    
+    // ========== DETECT CURRENT PAGE ==========
+    const currentPath = window.location.pathname;
+    const currentPage = currentPath.split('/').pop();
+    const isMainPage = currentPage === 'index.html' || currentPage === 'phone.html' || currentPage === '';
+    const isOtherPage = !isMainPage;
+    
+    // ========== VARIABLES ==========
+    let scrollInterval = null;
+    let currentGesture = '';
+    let canvas, ctx;
+    let handsInstance = null;
+    let cameraInstance = null;
+    let popupVideo = null;
+    let isTrackingInitialized = false;
+    let lastHandX = 0;
+    let lastLandmarks = null;
+    let cursorElement = null;
+    let currentEmoji = '🖐️';
+    let permissionOverlay = null;
+    
+    const isPhonePage = currentPage === 'phone.html';
+    const isGamePage = currentPage === 'index.html' || window.location.href.includes('game');
+    
+    // ========== CREATE CURSOR EMOJI ==========
+    function createCursor() {
+        if(cursorElement) cursorElement.remove();
+        cursorElement = document.createElement('div');
+        cursorElement.id = 'handCursorEmoji';
+        cursorElement.style.cssText = `
+            position: fixed;
+            width: 35px;
+            height: 35px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 5px #3399ff);
+            transition: all 0.05s ease;
+            opacity: ${isCursorVisible && isEnabled ? '1' : '0'};
+        `;
+        cursorElement.innerHTML = currentEmoji;
+        document.body.appendChild(cursorElement);
+    }
+    
+    function updateCursorPosition(x, y) {
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.style.left = x + 'px';
+            cursorElement.style.top = y + 'px';
+        }
+    }
+    
+    function updateCursorEmoji(emoji) {
+        currentEmoji = emoji;
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.innerHTML = emoji;
+        }
+    }
+    
+    function toggleCursor(show) {
+        if(cursorElement) {
+            cursorElement.style.opacity = show && isEnabled ? '1' : '0';
+        }
+    }
+    
+    // ========== PERMISSION DIALOG (ONLY ON MAIN PAGES) ==========
+    function showPermissionDialog(onConfirm, onCancel) {
+        if (!isMainPage) {
+            showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            if(onCancel) onCancel();
+            return;
+        }
+        
+        if(permissionOverlay) return;
+        
+        permissionOverlay = document.createElement('div');
+        permissionOverlay.id = 'handPermissionOverlay';
+        permissionOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        `;
+        
+        permissionOverlay.innerHTML = `
+            <div style="background: linear-gradient(135deg, #0a0a2a, #1a0033); border-radius: 32px; padding: 30px; max-width: 400px; width: 85%; border: 2px solid #3399ff; text-align: center;">
+                <div style="font-size: 64px;">🖐️</div>
+                <h2 style="color: #3399ff;">Enable Hand Control?</h2>
+                <p style="color: #ccc; margin: 10px 0;">Control this website with hand gestures using your camera.</p>
+                <p style="color: #ffaa00; font-size: 11px;">Once enabled, works on all pages!</p>
+                <div style="background: rgba(51,153,255,0.1); border-radius: 16px; padding: 12px; text-align: left; margin: 15px 0;">
+                    <div style="margin: 5px 0;">✋ Point = Move cursor</div>
+                    <div style="margin: 5px 0;">🔫 Pinch = Click</div>
+                    <div style="margin: 5px 0;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="margin: 5px 0;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="margin: 5px 0;">🫲🫱 Swipe = Change Page</div>
+                    <div style="margin: 5px 0;">🤘 Horns = Tilt Game</div>
+                    <div style="margin: 5px 0;">✊ Fist = Stop</div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button id="permEnableBtn" style="flex: 1; background: linear-gradient(135deg, #3399ff, #00ccff); border: none; padding: 12px; border-radius: 30px; color: white; font-weight: bold; cursor: pointer;">✅ Enable</button>
+                    <button id="permDisableBtn" style="flex: 1; background: rgba(255,255,255,0.1); border: 1px solid #ff4444; padding: 12px; border-radius: 30px; color: #ff4444; font-weight: bold; cursor: pointer;">❌ No</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(permissionOverlay);
+        
+        document.getElementById('permEnableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'true');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            localStorage.setItem('handControlCamera', 'true');
+            localStorage.setItem('handControlHand', 'true');
+            localStorage.setItem('handControlCursor', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            isEnabled = true;
+            isCameraVisible = true;
+            isHandVisible = true;
+            isCursorVisible = true;
+            toggleCursor(true);
+            startHandTracking();
+            if(onConfirm) onConfirm();
+            showToast('✅ Hand Control Enabled! Works on all pages now', 3000);
+        };
+        
+        document.getElementById('permDisableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'false');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            if(onCancel) onCancel();
+            showToast('❌ Hand Control Disabled', 2000);
+        };
+    }
+    
+    // ========== CREATE CONTROL PANEL ==========
+    const controlPanel = document.createElement('div');
+    controlPanel.id = 'handControlPanel';
+    controlPanel.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 320px;
+        background: rgba(0,0,0,0.92);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        z-index: 1000001;
+        border: 1px solid #3399ff;
+        font-family: 'Segoe UI', sans-serif;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    `;
+    
+    controlPanel.innerHTML = `
+        <div style="background: linear-gradient(135deg, #3399ff, #00ccff); padding: 12px 15px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: white; font-weight: bold;">✋ Hand Gesture Controls</span>
+            <div>
+                <span id="minimizePanelBtn" style="color: white; cursor: pointer; margin-right: 12px;">−</span>
+                <span id="closePanelBtn" style="color: white; cursor: pointer;">✕</span>
+            </div>
+        </div>
+        <div id="panelContent" style="padding: 15px;">
+            <div style="text-align: center; margin-bottom: 15px; padding: 10px; background: rgba(51,153,255,0.1); border-radius: 15px;">
+                <div style="font-size: 48px;" id="gestureEmoji">${isEnabled ? '🔫' : '🖐️'}</div>
+                <div style="color: #3399ff; font-size: 12px; font-weight: bold;" id="gestureName">${isEnabled ? 'Hand Control ON' : 'Hand Control OFF'}</div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <div style="font-size: 11px; color: #aaa; margin-bottom: 8px;">✋ GESTURES</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div style="font-size: 12px;">✋ Point = Move</div>
+                    <div style="font-size: 12px;">🔫 Pinch = Click</div>
+                    <div style="font-size: 12px;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="font-size: 12px;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="font-size: 12px;">✊ Fist = Stop</div>
+                    <div style="font-size: 12px;">🫲🫱 Swipe = Change Page</div>
+                    <div style="font-size: 12px;">🤘 Horns = Tilt Mode</div>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">📹 Camera</span>
+                    <button id="toggleCameraPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCameraVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🖐️ 3D Hand</span>
+                    <button id="toggleHandPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isHandVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">✨ Cursor Emoji</span>
+                    <button id="toggleCursorPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCursorVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🎨 Hand Style</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="style3dBtn" style="background: ${handStyle === '3d' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">3D</button>
+                        <button id="styleGlowBtn" style="background: ${handStyle === 'glow' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Glow</button>
+                        <button id="styleWireBtn" style="background: ${handStyle === 'wire' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Wire</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="disableControlPanelBtn" style="width: 100%; margin-top: 15px; background: linear-gradient(135deg, #ff4444, #cc0000); border: none; padding: 10px; border-radius: 25px; color: white; font-size: 12px; font-weight: bold; cursor: pointer;">
+                Disable Hand Control
+            </button>
+        </div>
+    `;
+    document.body.appendChild(controlPanel);
+    
+    // ========== CREATE TOGGLE BUTTON ==========
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 55px;
+        height: 55px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000002;
+        cursor: pointer;
+        border: 2px solid ${isEnabled ? '#00ff88' : '#3399ff'};
+        font-size: 28px;
+        transition: all 0.3s;
+    `;
+    toggleBtn.innerHTML = isEnabled ? '🔫' : '🖐️';
+    toggleBtn.title = isEnabled ? "Hand Control ON - Click to disable" : "Hand Control OFF - Click to enable";
+    document.body.appendChild(toggleBtn);
+    
+    // ========== CREATE CAMERA POPUP ==========
+    const cameraPopup = document.createElement('div');
+    cameraPopup.style.cssText = `
+        position: fixed;
+        bottom: 150px;
+        right: 20px;
+        width: 180px;
+        height: 135px;
+        border-radius: 12px;
+        border: 2px solid #3399ff;
+        background: #000;
+        z-index: 999999;
+        overflow: hidden;
+        display: ${isCameraVisible && isEnabled ? 'block' : 'none'};
+        cursor: grab;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    `;
+    
+    const dragHeader = document.createElement('div');
+    dragHeader.style.cssText = `position:absolute;top:0;left:0;right:0;height:22px;background:#3399ff;cursor:grab;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;`;
+    dragHeader.innerHTML = '📹 DRAG ME';
+    cameraPopup.appendChild(dragHeader);
+    
+    popupVideo = document.createElement('video');
+    popupVideo.autoplay = true;
+    popupVideo.muted = true;
+    popupVideo.style.cssText = `width:100%;height:calc(100% - 22px);object-fit:cover;transform:scaleX(-1);position:absolute;top:22px;left:0;`;
+    cameraPopup.appendChild(popupVideo);
+    document.body.appendChild(cameraPopup);
+    
+    // ========== CREATE CANVAS FOR 3D HAND ==========
+    canvas = document.createElement('canvas');
+    canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999998;display:${isHandVisible && isEnabled ? 'block' : 'none'};`;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    ctx = canvas.getContext('2d');
+    
+    // ========== DRAG CAMERA ==========
+    let isDragging = false;
+    let dragOffsetX, dragOffsetY;
+    
+    dragHeader.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragOffsetX = e.clientX - cameraPopup.offsetLeft;
+        dragOffsetY = e.clientY - cameraPopup.offsetTop;
+        e.preventDefault();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if(isDragging) {
+            let newLeft = e.clientX - dragOffsetX;
+            let newTop = e.clientY - dragOffsetY;
+            newLeft = Math.max(0, Math.min(window.innerWidth - cameraPopup.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - cameraPopup.offsetHeight, newTop));
+            cameraPopup.style.left = newLeft + 'px';
+            cameraPopup.style.top = newTop + 'px';
+            cameraPopup.style.right = 'auto';
+            cameraPopup.style.bottom = 'auto';
+        }
+    });
+    
+    document.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    
+    // ========== DRAW HAND STYLES ==========
+    function drawHand3D(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    const perpX = Math.sin(angle) * 7;
+                    const perpY = -Math.cos(angle) * 7;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x - perpX, p1.y - perpY);
+                    ctx.lineTo(p1.x + perpX, p1.y + perpY);
+                    ctx.lineTo(p2.x + perpX, p2.y + perpY);
+                    ctx.lineTo(p2.x - perpX, p2.y - perpY);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(51,153,255,0.7)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(100,200,255,0.8)';
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = 'rgba(51,153,255,0.8)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(p.x - 1, p.y - 1, 2, 0, 2 * Math.PI);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHandGlow(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#3399ff';
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#00ccff';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#00ccff';
+                ctx.fill();
+            }
+        }
+        ctx.shadowBlur = 0;
+    }
+    
+    function drawHandWire(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#3399ff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI);
+                ctx.fillStyle = '#3399ff';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHand() {
+        if(!lastLandmarks || !isHandVisible) return;
+        if(handStyle === '3d') drawHand3D(lastLandmarks);
+        else if(handStyle === 'glow') drawHandGlow(lastLandmarks);
+        else drawHandWire(lastLandmarks);
+    }
+    
+    // ========== CLICK SIMULATION ==========
+    function simulateClick(element, x, y) {
+        if(!element) return;
+        try {
+            element.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: x, clientY: y}));
+            if(typeof element.click === 'function') element.click();
+            ctx.fillStyle = 'rgba(51,153,255,0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(() => ctx.clearRect(0, 0, canvas.width, canvas.height), 100);
+        } catch(e) {}
+    }
+    
+    // ========== SCROLL FUNCTIONS ==========
+    function stopScroll() { if(scrollInterval) clearInterval(scrollInterval); scrollInterval = null; }
+    function startVerticalScroll(d) { stopScroll(); scrollInterval = setInterval(() => window.scrollBy({top: d, behavior: 'smooth'}), 16); }
+    
+    // ========== PAGE SWIPE ==========
+    let lastSwipeTime = 0;
+    function handlePageSwipe(direction) {
+        if(!isPhonePage) return;
+        const swipeContainer = document.getElementById('swipeContainer');
+        if(swipeContainer) {
+            const currentScroll = swipeContainer.scrollLeft;
+            const pageWidth = swipeContainer.clientWidth;
+            const currentPage = Math.round(currentScroll / pageWidth);
+            if(direction === 'left' && currentPage < 1) {
+                swipeContainer.scrollTo({ left: (currentPage + 1) * pageWidth, behavior: 'smooth' });
+                showToast('➡️ Next page', 500);
+            } else if(direction === 'right' && currentPage > 0) {
+                swipeContainer.scrollTo({ left: (currentPage - 1) * pageWidth, behavior: 'smooth' });
+                showToast('⬅️ Previous page', 500);
+            }
+        }
+    }
+    
+    // ========== GAME TILT ==========
+    function handleGameTilt(tiltX, tiltY) {
+        if(!isGamePage) return;
+        const tiltEvent = new CustomEvent('handTilt', { detail: { x: tiltX, y: tiltY } });
+        window.dispatchEvent(tiltEvent);
+        if(window.updateShooterTilt) window.updateShooterTilt(tiltX);
+    }
+    
+    // ========== TOAST ==========
+    function showToast(msg, duration = 2000) {
+        const existing = document.querySelector('.hand-toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'hand-toast';
+        toast.style.cssText = `position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);backdrop-filter:blur(20px);padding:8px 20px;border-radius:30px;color:white;font-size:12px;z-index:1000003;white-space:nowrap;`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+    
+    // ========== UPDATE UI ==========
+    function updateGestureUI(emoji, name) {
+        const emojiEl = document.getElementById('gestureEmoji');
+        const nameEl = document.getElementById('gestureName');
+        if(emojiEl) emojiEl.innerHTML = emoji;
+        if(nameEl) nameEl.innerHTML = name;
+        toggleBtn.innerHTML = emoji;
+        updateCursorEmoji(emoji);
+    }
+    
+    // ========== START TRACKING ==========
+    async function startHandTracking() {
+        if(isTrackingInitialized) return;
+        isTrackingInitialized = true;
+        
+        if(!window.Hands) {
+            showToast('🖐️ Loading hand tracking...', 1000);
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js'; s.onload = r; document.head.appendChild(s); });
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js'; s.onload = r; document.head.appendChild(s); });
+        }
+        
+        if(!window.Hands) {
+            showToast('❌ Failed to load hand tracking', 3000);
+            return;
+        }
+        
+        handsInstance = new Hands({ locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + f });
+        handsInstance.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        
+        let lastPinch = false, lastClickTime = 0;
+        const COOLDOWN = 300;
+        
+        handsInstance.onResults((r) => {
+            if(!isEnabled) return;
+            if(r.multiHandLandmarks && r.multiHandLandmarks[0]) {
+                const lm = r.multiHandLandmarks[0];
+                lastLandmarks = r.multiHandLandmarks[0];
+                const idx = lm[8], thumb = lm[4], idxMcp = lm[5], mid = lm[12], midMcp = lm[9], ring = lm[16], ringMcp = lm[13], pinky = lm[20], wrist = lm[0];
+                
+                if(isHandVisible) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    drawHand();
+                }
+                
+                let clickX = Math.min(window.innerWidth-10, Math.max(10, (1 - idx.x) * window.innerWidth));
+                let clickY = Math.min(window.innerHeight-10, Math.max(10, idx.y * window.innerHeight));
+                
+                updateCursorPosition(clickX, clickY);
+                
+                let indexUp = idx.y < idxMcp.y;
+                let middleUp = mid.y < midMcp.y;
+                let ringUp = ring.y < ringMcp.y;
+                let pinkyUp = pinky.y < midMcp.y;
+                let fingersUp = (indexUp?1:0) + (middleUp?1:0) + (ringUp?1:0) + (pinkyUp?1:0);
+                let isPinch = Math.hypot(thumb.x - idx.x, thumb.y - idx.y) < 0.045;
+                let isHorns = indexUp && pinkyUp && !middleUp && !ringUp;
+                
+                let handX = idx.x;
+                let handSpeed = Math.abs(handX - lastHandX);
+                let isSwipe = handSpeed > 0.03 && fingersUp === 2;
+                lastHandX = handX;
+                
+                let tiltX = wrist.x - idx.x;
+                let tiltY = wrist.y - idx.y;
+                
+                let emoji = '🖐️';
+                let name = 'No gesture';
+                
+                if(isPinch) { emoji = '🔫'; name = 'Pinch - Click'; }
+                else if(isHorns) { emoji = '🤘'; name = 'Horns - Tilt Mode'; handleGameTilt(tiltX, tiltY); }
+                else if(isSwipe && (Date.now() - lastSwipeTime) > 500) {
+                    lastSwipeTime = Date.now();
+                    if(handX < lastHandX - 0.02) { emoji = '🫲'; name = 'Swipe Left'; handlePageSwipe('left'); }
+                    else if(handX > lastHandX + 0.02) { emoji = '🫱'; name = 'Swipe Right'; handlePageSwipe('right'); }
+                }
+                else if(fingersUp === 1 && indexUp) { emoji = '✋'; name = 'Point - Move cursor'; }
+                else if(fingersUp === 2 && indexUp && middleUp) { emoji = '✌️'; name = 'Two Fingers - Scroll Down'; }
+                else if(fingersUp >= 3 && indexUp && middleUp && ringUp) { emoji = '🖖'; name = 'Three Fingers - Scroll Up'; }
+                else if(fingersUp === 0) { emoji = '✊'; name = 'Fist - Stop'; }
+                
+                updateGestureUI(emoji, name);
+                
+                if(isPinch && !lastPinch && (Date.now() - lastClickTime) > COOLDOWN) {
+                    lastClickTime = Date.now();
+                    let elements = document.elementsFromPoint(clickX, clickY);
+                    for(let el of elements) {
+                        if(el !== canvas && el !== cameraPopup && el !== toggleBtn && el !== controlPanel && el !== cursorElement) {
+                            simulateClick(el, clickX, clickY);
+                            break;
+                        }
+                    }
+                }
+                
+                if(emoji === '✌️' && currentGesture !== 'TWO') { stopScroll(); startVerticalScroll(30); currentGesture = 'TWO'; }
+                else if(emoji === '🖖' && currentGesture !== 'THREE') { stopScroll(); startVerticalScroll(-30); currentGesture = 'THREE'; }
+                else if(emoji === '✊' && currentGesture !== 'FIST') { stopScroll(); currentGesture = 'FIST'; }
+                else if(emoji === '✋' && currentGesture !== 'POINT') { stopScroll(); currentGesture = 'POINT'; }
+                
+                lastPinch = isPinch;
+            } else {
+                if(ctx && isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stopScroll(); currentGesture = '';
+                updateGestureUI('🖐️', 'No hand detected');
+                updateCursorPosition(-100, -100);
+            }
+        });
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            popupVideo.srcObject = stream;
+            cameraInstance = new Camera(popupVideo, {
+                onFrame: async () => { if(handsInstance && popupVideo.readyState >= 2 && isEnabled) await handsInstance.send({ image: popupVideo }); },
+                width: 640, height: 480
+            });
+            cameraInstance.start();
+            showToast('✅ Hand tracking active! Wave your hand', 3000);
+        } catch(e) { 
+            showToast('❌ Camera access denied. Please allow camera', 3000);
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+        }
+    }
+    
+    // ========== CREATE CURSOR ==========
+    createCursor();
+    
+    // ========== PANEL CONTROLS ==========
+    let panelMinimized = false;
+    
+    document.getElementById('minimizePanelBtn')?.addEventListener('click', () => {
+        const content = document.getElementById('panelContent');
+        if(panelMinimized) {
+            content.style.display = 'block';
+            document.getElementById('minimizePanelBtn').innerHTML = '−';
+            panelMinimized = false;
+        } else {
+            content.style.display = 'none';
+            document.getElementById('minimizePanelBtn').innerHTML = '+';
+            panelMinimized = true;
+        }
+    });
+    
+    document.getElementById('closePanelBtn')?.addEventListener('click', () => { controlPanel.style.display = 'none'; });
+    
+    // ========== TOGGLE BUTTON CLICK ==========
+    toggleBtn.addEventListener('click', () => {
+        if(isEnabled) {
+            // Disable hand control
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Hand Control Disabled', 1500);
+        } else {
+            // Enable - Only show permission if on main page, else show message
+            if(isMainPage) {
+                showPermissionDialog(() => {
+                    toggleBtn.style.border = '2px solid #00ff88';
+                    toggleBtn.innerHTML = '🔫';
+                });
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            }
+        }
+    });
+    
+    // Right-click to show panel (only if enabled)
+    toggleBtn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if(isEnabled) {
+            controlPanel.style.display = controlPanel.style.display === 'none' ? 'block' : 'none';
+        } else {
+            if(isMainPage) {
+                showToast('⚠️ Enable Hand Control first to access settings', 2000);
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 2000);
+            }
+        }
+    });
+    
+    // Panel buttons
+    document.getElementById('toggleCameraPanelBtn')?.addEventListener('click', () => {
+        isCameraVisible = !isCameraVisible;
+        localStorage.setItem('handControlCamera', isCameraVisible);
+        cameraPopup.style.display = (isCameraVisible && isEnabled) ? 'block' : 'none';
+        document.getElementById('toggleCameraPanelBtn').textContent = isCameraVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleHandPanelBtn')?.addEventListener('click', () => {
+        isHandVisible = !isHandVisible;
+        localStorage.setItem('handControlHand', isHandVisible);
+        canvas.style.display = (isHandVisible && isEnabled) ? 'block' : 'none';
+        if(!isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('toggleHandPanelBtn').textContent = isHandVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleCursorPanelBtn')?.addEventListener('click', () => {
+        isCursorVisible = !isCursorVisible;
+        localStorage.setItem('handControlCursor', isCursorVisible);
+        toggleCursor(isCursorVisible);
+        document.getElementById('toggleCursorPanelBtn').textContent = isCursorVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('style3dBtn')?.addEventListener('click', () => {
+        handStyle = '3d'; localStorage.setItem('handControlStyle', '3d');
+        document.getElementById('style3dBtn').style.background = '#3399ff';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('3D Hand Style', 1000);
+    });
+    
+    document.getElementById('styleGlowBtn')?.addEventListener('click', () => {
+        handStyle = 'glow'; localStorage.setItem('handControlStyle', 'glow');
+        document.getElementById('styleGlowBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Glow Hand Style', 1000);
+    });
+    
+    document.getElementById('styleWireBtn')?.addEventListener('click', () => {
+        handStyle = 'wire'; localStorage.setItem('handControlStyle', 'wire');
+        document.getElementById('styleWireBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Wire Hand Style', 1000);
+    });
+    
+    document.getElementById('disableControlPanelBtn')?.addEventListener('click', () => {
+        isEnabled = false;
+        localStorage.setItem('handControlEnabled', 'false');
+        cameraPopup.style.display = 'none';
+        canvas.style.display = 'none';
+        toggleCursor(false);
+        toggleBtn.style.border = '2px solid #3399ff';
+        toggleBtn.innerHTML = '🖐️';
+        stopScroll();
+        controlPanel.style.display = 'none';
+        showToast('🔴 Hand Control Disabled', 1500);
+    });
+    
+    // ========== INITIALIZE ==========
+    // If already enabled, start tracking
+    if(isEnabled && !isTrackingInitialized) {
+        startHandTracking();
+        if(isCameraVisible) cameraPopup.style.display = 'block';
+        if(isHandVisible) canvas.style.display = 'block';
+        if(isCursorVisible) toggleCursor(true);
+        toggleBtn.style.border = '2px solid #00ff88';
+        toggleBtn.innerHTML = '🔫';
+    }
+    
+    // ESC to disable
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape' && isEnabled) {
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Disabled (ESC)', 1500);
+        }
+    });
+    
+    window.updateShooterTilt = function(tiltX) {
+        const shooterGame = document.querySelector('#shooterCanvas');
+        if(shooterGame && window.updateShooterWithTilt) {
+            window.updateShooterWithTilt(tiltX * 10);
+        }
+    };
+    
+    // Log status
+    if(isMainPage) {
+        console.log('Hand Control Ready - Click the button to enable (Main Page)');
+    } else {
+        console.log('Hand Control Ready - Enable from Home/Phone page first');
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Timer Manager - Animated</title>
+    <style>
+        /* Hide scrollbars everywhere */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* For Firefox and other browsers */
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+        /* Reset and Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Intro Animation */
+        #introAnimation {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; animation: fadeOut 0.5s 2s forwards;
+        }
+        
+        .laptop-container {
+            position: relative; width: 400px; height: 300px;
+            transform-style: preserve-3d; perspective: 1000px;
+        }
+        
+        .laptop-base {
+            position: absolute; bottom: 0; width: 100%; height: 20px;
+            background: linear-gradient(90deg, #333, #555, #333);
+            border-radius: 10px 10px 0 0; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        
+        .laptop-screen {
+            position: absolute; width: 100%; height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px 15px 0 0; transform-origin: bottom;
+            transform: rotateX(-80deg); animation: openLaptop 1s 0.5s forwards;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); overflow: hidden;
+        }
+        
+        .screen-content {
+            padding: 30px; color: white; text-align: center;
+            opacity: 0; animation: fadeIn 0.5s 1.5s forwards;
+        }
+        
+        .loading-bar {
+            width: 200px; height: 4px; background: rgba(255,255,255,0.2);
+            border-radius: 2px; margin: 30px auto; overflow: hidden;
+        }
+        
+        .loading-progress {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border-radius: 2px; animation: loading 1s 1.8s forwards;
+        }
+        
+        @keyframes openLaptop { 0% { transform: rotateX(-80deg); } 100% { transform: rotateX(0deg); } }
+        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes loading { 0% { width: 0%; } 100% { width: 100%; } }
+        @keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        
+        /* Main App */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+            animation: bgPulse 20s infinite alternate;
+        }
+        
+        @keyframes bgPulse {
+            0% { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+            50% { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+            100% { background: linear-gradient(135deg, #667eea 0%, #9b59b6 100%); }
+        }
+        
+        .container {
+            max-width: 1200px; margin: 0 auto;
+            animation: slideUp 0.8s 2.5s both; opacity: 0;
+        }
+        
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+            backdrop-filter: blur(10px); border-radius: 20px 20px 0 0;
+            padding: 30px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: float 6s ease-in-out infinite; border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            color: #2c3e50; margin-bottom: 10px; font-size: 2.8rem;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; animation: textGlow 3s infinite alternate;
+        }
+        
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 20px rgba(52, 152, 219, 0.2); }
+            100% { text-shadow: 0 0 30px rgba(52, 152, 219, 0.5); }
+        }
+        
+        .subtitle {
+            color: #7f8c8d; font-size: 1.2rem; animation: subtitleMove 4s infinite;
+        }
+        
+        @keyframes subtitleMove { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+        
+        /* Layout */
+        .timer-app {
+            display: grid; grid-template-columns: 300px 1fr; gap: 25px;
+            margin-top: 20px; animation: gridAppear 1s 2.7s both; opacity: 0;
+        }
+        
+        @keyframes gridAppear { 0% { opacity: 0; } 100% { opacity: 1; } }
+        
+        .sidebar, .main-content {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+            backdrop-filter: blur(10px); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .sidebar {
+            padding: 25px; animation: slideLeft 0.8s 2.8s both;
+            transform: translateX(-20px); opacity: 0;
+        }
+        
+        .main-content {
+            padding: 30px; animation: slideRight 0.8s 2.8s both;
+            transform: translateX(20px); opacity: 0;
+        }
+        
+        @keyframes slideLeft { 100% { transform: translateX(0); opacity: 1; } }
+        @keyframes slideRight { 100% { transform: translateX(0); opacity: 1; } }
+        
+        /* Timer Items */
+        .timer-item {
+            padding: 20px; margin-bottom: 15px;
+            background: linear-gradient(135deg, rgba(248,249,250,0.9) 0%, rgba(233,236,239,0.9) 100%);
+            border-radius: 15px; border-left: 5px solid #3498db;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: itemAppear 0.5s forwards; opacity: 0; transform: translateY(20px);
+            position: relative; overflow: hidden; cursor: pointer;
+            user-select: none;
+        }
+        
+        .timer-item.dragging {
+            opacity: 0.7; transform: rotate(3deg) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 1000; cursor: grabbing;
+        }
+        
+        .timer-item.drag-over {
+            border: 2px dashed #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .drag-handle {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            opacity: 0.3; transition: opacity 0.3s; cursor: grab;
+            font-size: 1.2rem; color: #7f8c8d;
+        }
+        
+        .timer-item:hover .drag-handle {
+            opacity: 1;
+        }
+        
+        .drag-handle:active { cursor: grabbing; }
+        
+        .timer-item::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .timer-item:hover::before { left: 100%; }
+        
+        @keyframes itemAppear { 100% { opacity: 1; transform: translateY(0); } }
+        
+        .timer-item.running {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, rgba(232,246,239,0.9) 0%, rgba(209,242,223,0.9) 100%);
+            animation: pulseRunning 2s infinite;
+        }
+        
+        @keyframes pulseRunning {
+            0%, 100% { box-shadow: 0 5px 15px rgba(39, 174, 96, 0.2); }
+            50% { box-shadow: 0 5px 25px rgba(39, 174, 96, 0.4); }
+        }
+        
+        .timer-item.paused {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, rgba(254,249,231,0.9) 0%, rgba(252,243,207,0.9) 100%);
+        }
+        
+        .timer-item.done {
+            border-left-color: #95a5a6;
+            background: linear-gradient(135deg, rgba(236,240,241,0.9) 0%, rgba(220,224,226,0.9) 100%);
+        }
+        
+        .timer-item:hover:not(.dragging) {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        /* Buttons */
+        .add-timer-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white; border: none; padding: 15px 25px; border-radius: 15px;
+            cursor: pointer; font-weight: 600; width: 100%; font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+            animation: buttonAppear 0.5s 3s both; opacity: 0; transform: translateY(20px);
+        }
+        
+        .add-timer-btn::after {
+            content: '+'; position: absolute; right: 20px;
+            font-size: 1.5rem; animation: bounce 2s infinite;
+        }
+        
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 12px;
+            cursor: pointer; font-weight: 600; margin-right: 10px;
+            margin-bottom: 10px; position: relative; overflow: hidden;
+            font-size: 1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes buttonAppear { 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        
+        .btn::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0; border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:active::before { width: 300px; height: 300px; }
+        
+        .btn-primary { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; }
+        .btn-success { background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #f39c12 0%, #d68910 100%); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .btn:active:not(:disabled) { transform: translateY(0) scale(0.95); }
+        
+        .btn:disabled {
+            opacity: 0.6; cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Timer Display */
+        .timer-display {
+            font-size: 3rem; text-align: center; font-family: 'Courier New', monospace;
+            font-weight: bold; color: #2c3e50; margin: 30px 0; padding: 30px;
+            background: linear-gradient(135deg, rgba(248,249,250,0.9) 0%, rgba(233,236,239,0.9) 100%);
+            border-radius: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            animation: timerPulse 2s infinite alternate; border: 2px solid rgba(255,255,255,0.5);
+            min-height: 120px; display: flex; align-items: center; justify-content: center;
+        }
+        
+        @keyframes timerPulse {
+            0% { box-shadow: inset 0 0 20px rgba(52, 152, 219, 0.1), 0 10px 30px rgba(0,0,0,0.1); }
+            100% { box-shadow: inset 0 0 20px rgba(52, 152, 219, 0.3), 0 10px 40px rgba(52, 152, 219, 0.2); }
+        }
+        
+        /* Progress Bar */
+        .timer-progress {
+            height: 8px; background: rgba(236,240,241,0.7);
+            border-radius: 4px; margin-top: 15px; overflow: hidden; position: relative;
+        }
+        
+        .timer-progress-bar {
+            height: 100%; background: linear-gradient(90deg, #3498db, #9b59b6, #3498db);
+            background-size: 200% 100%; border-radius: 4px;
+            transition: width 1s linear; animation: progressShimmer 2s infinite linear;
+        }
+        
+        @keyframes progressShimmer { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
+        
+        /* Big Clock */
+        .big-clock-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(26, 26, 46, 0.95) 100%);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000; flex-direction: column;
+            animation: clockEntrance 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .big-clock-container.minimized {
+            width: 400px; height: 300px; top: 20px; right: 20px; left: auto;
+            border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        @keyframes clockEntrance {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .big-clock-display {
+            font-size: 15rem; font-family: 'Courier New', monospace; font-weight: bold;
+            color: #fff; text-align: center; text-shadow: 0 0 50px rgba(52, 152, 219, 0.8);
+            margin-bottom: 30px; letter-spacing: 10px;
+            animation: clockPulse 1.5s infinite alternate;
+        }
+        
+        .big-clock-container.minimized .big-clock-display {
+            font-size: 5rem; margin-bottom: 15px;
+        }
+        
+        .big-clock-container.minimized .big-clock-title {
+            font-size: 1.5rem; margin-bottom: 20px;
+        }
+        
+        @keyframes clockPulse {
+            0% { transform: scale(1); text-shadow: 0 0 30px rgba(52, 152, 219, 0.7); }
+            100% { transform: scale(1.05); text-shadow: 0 0 60px rgba(52, 152, 219, 1); }
+        }
+        
+        .big-clock-controls {
+            display: flex; gap: 20px; margin-top: 30px;
+        }
+        
+        .big-clock-btn {
+            padding: 20px 40px; font-size: 1.5rem; border-radius: 10px;
+            border: none; cursor: pointer; font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .big-clock-container.minimized .big-clock-btn {
+            padding: 12px 24px; font-size: 1rem;
+        }
+        
+        .clock-header-controls {
+            position: absolute; top: 20px; right: 20px;
+            display: flex; gap: 10px; z-index: 2001;
+        }
+        
+        .clock-control-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s; font-size: 1.2rem;
+        }
+        
+        .clock-control-btn:hover {
+            background: rgba(255,255,255,0.2); transform: scale(1.1);
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed; top: 20px; right: 20px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white; padding: 20px 25px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3); z-index: 1000;
+            animation: notificationSlide 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                     notificationShake 0.5s 0.5s;
+            border: 1px solid rgba(255,255,255,0.2); max-width: 350px;
+        }
+        
+        @keyframes notificationSlide {
+            0% { transform: translateX(100%) rotate(10deg); opacity: 0; }
+            100% { transform: translateX(0) rotate(0); opacity: 1; }
+        }
+        
+        @keyframes notificationShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed; width: 10px; height: 10px; opacity: 0;
+            z-index: 3000; animation: confettiFall 5s linear forwards;
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        
+        .timer-row {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px; padding: 15px;
+            background: linear-gradient(135deg, rgba(248,249,250,0.9) 0%, rgba(233,236,239,0.9) 100%);
+            border-radius: 15px; transition: all 0.3s; position: relative;
+            flex-wrap: wrap;
+        }
+        
+        .timer-row.dragging {
+            opacity: 0.7; transform: rotate(3deg) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 1000; cursor: grabbing;
+        }
+        
+        .timer-row.drag-over {
+            border: 2px dashed #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .timer-name { flex: 2; font-weight: 600; min-width: 150px; }
+        .timer-duration { flex: 1; text-align: center; min-width: 100px; }
+        .timer-status { flex: 1; text-align: center; font-weight: 600; min-width: 80px; }
+        .timer-status.running { color: #27ae60; }
+        .timer-status.paused { color: #f39c12; }
+        .timer-status.done { color: #95a5a6; }
+        .timer-actions { flex: 2; display: flex; gap: 5px; min-width: 200px; }
+        
+        .mode-toggle { 
+            display: flex; gap: 10px; margin-bottom: 20px;
+            background: #f8f9fa; padding: 15px; border-radius: 8px; 
+        }
+        
+        .mode-option {
+            flex: 1; text-align: center; padding: 10px;
+            background: #ecf0f1; border: 2px solid #bdc3c7;
+            border-radius: 6px; cursor: pointer; transition: all 0.3s;
+        }
+        
+        .mode-option.active {
+            background: #3498db; color: white; border-color: #3498db;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; }
+        
+        input, textarea, select {
+            width: 100%; padding: 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 16px; transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: #3498db; outline: none;
+        }
+        
+        /* Reorder Instructions */
+        .reorder-instructions {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(155, 89, 182, 0.1) 100%);
+            border: 2px dashed #3498db; border-radius: 10px;
+            padding: 15px; margin-top: 20px; text-align: center;
+            animation: instructionsPulse 2s infinite;
+        }
+        
+        @keyframes instructionsPulse {
+            0%, 100% { border-color: #3498db; }
+            50% { border-color: #9b59b6; }
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative; display: inline-block; width: 50px; height: 26px;
+            margin-left: 10px; vertical-align: middle;
+        }
+        
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        
+        .toggle-slider {
+            position: absolute; cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .3s;
+            border-radius: 13px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute; content: "";
+            height: 22px; width: 22px; left: 2px; bottom: 2px;
+            background-color: white; transition: .3s;
+            border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Active Timer Section */
+        .active-timer-section {
+            margin-top: 20px; padding: 20px;
+            background: linear-gradient(135deg, rgba(232,246,239,0.9) 0%, rgba(209,242,223,0.9) 100%);
+            border-radius: 15px; border-left: 5px solid #27ae60;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timer-app { grid-template-columns: 1fr; }
+            .laptop-container { width: 300px; height: 225px; }
+            .big-clock-display { font-size: 8rem; }
+            .big-clock-container.minimized {
+                width: 300px; height: 250px; right: 10px;
+            }
+            .timer-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .timer-duration, .timer-status { text-align: left; width: 100%; }
+            .timer-actions { width: 100%; justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<style>
+    .back-to-phone-btn:hover {
+        transform: scale(1.05);
+        background: rgba(0,0,0,0.8) !important;
+    }
+    .back-to-phone-btn:active {
+        transform: scale(0.95);
+    }
+    
+    body.light-mode .back-to-phone-btn {
+        background: rgba(255,255,255,0.8) !important;
+        color: #1a1a2e !important;
+        border: 1px solid rgba(0,0,0,0.1) !important;
+    }
+</style>
+
+<script>
+    function goBackToPhone() {
+        localStorage.setItem('return_to_phone', 'true');
+        window.location.href = 'phone.html';
+    }
+</script>
+    <!-- Intro Animation -->
+    <div id="introAnimation">
+        <div class="laptop-container">
+            <div class="laptop-base"></div>
+            <div class="laptop-screen">
+                <div class="screen-content">
+                    <h1 style="font-size: 2rem; margin-bottom: 15px; color: white;">Multi-Timer Manager</h1>
+                    <p style="font-size: 1.1rem;">Loading your timers...</p>
+                    <div class="loading-bar">
+                        <div class="loading-progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Big Clock Display -->
+    <div class="big-clock-container" id="bigClockContainer">
+        <div class="clock-header-controls">
+            <button class="clock-control-btn" id="minimizeClockBtn" title="Minimize">─</button>
+            <button class="clock-control-btn" id="closeClockBtn" title="Close">✕</button>
+        </div>
+        <div class="big-clock-title" id="bigClockTitle" style="font-size: 3rem; color: #ecf0f1; margin-bottom: 50px; text-align: center;">Timer Name</div>
+        <div class="big-clock-display" id="bigClockDisplay">00:00</div>
+        <div class="big-clock-controls">
+            <button class="big-clock-btn big-clock-pause" id="bigClockPause" style="background: #f39c12; color: white;">Pause</button>
+            <button class="big-clock-btn big-clock-cancel" id="bigClockCancel" style="background: #e74c3c; color: white;">Cancel Timer</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container">
+        <div class="header">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h1 style="margin: 0;">⏱️ Multi-Timer Manager</h1>
+            <p class="subtitle" style="margin-top: 10px;">Add, manage, and chain multiple timers with auto-start sequencing</p>
+        </div>
+        <a href="index.html" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; padding: 12px 25px; border-radius: 30px; font-size: 1rem; font-weight: 600; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+</div>
+        
+        <div class="timer-app">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">Your Timers</h3>
+                    <button class="btn btn-primary" id="reorderBtn">
+                        <span id="reorderText">Reorder</span>
+                    </button>
+                </div>
+                
+                <div class="reorder-instructions hidden" id="reorderInstructions">
+                    <p style="margin: 0; font-weight: 600; color: #3498db;">Drag and drop to reorder timers</p>
+                    <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #7f8c8d;">Click 'Done' when finished</p>
+                </div>
+                
+                <div class="timers-list" id="timersList">
+                    <div class="empty-state" id="emptyState">
+                        <p>No timers yet. Add your first timer!</p>
+                    </div>
+                </div>
+                <button class="add-timer-btn" id="addTimerBtn">Add New Timer</button>
+                
+                <div class="clock-mode-toggle" style="margin: 20px 0; padding: 15px; background: rgba(248,249,250,0.7); border-radius: 15px;">
+                    <span style="font-weight: 600; color: #2c3e50; margin-right: 10px;">Big Clock Mode:</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="bigClockToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="mode-toggle">
+                    <div class="mode-option active" id="sameTimeMode">Same Time for All</div>
+                    <div class="mode-option" id="individualMode">Individual Times</div>
+                </div>
+                
+                <div class="form-group" id="sameTimeControl">
+                    <label for="sameDuration">Duration for All Timers (minutes)</label>
+                    <input type="number" id="sameDuration" min="1" max="120" value="5">
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <h2>Timer Controls</h2>
+                
+                <div class="timer-controls">
+                    <button class="btn btn-success" id="startSequenceBtn">Start Sequence</button>
+                    <button class="btn btn-warning" id="pauseSequenceBtn" disabled>Pause Sequence</button>
+                    <button class="btn btn-danger" id="stopSequenceBtn" disabled>Stop Sequence</button>
+                    <button class="btn btn-primary" id="resetAllBtn">Reset All Timers</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Add New Timer</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" id="newTimerName" placeholder="Timer Name (e.g., Work, Break, Exercise)" style="flex: 2; min-width: 200px;">
+                        <input type="number" id="newTimerDuration" min="1" max="120" placeholder="Minutes" style="flex: 1; min-width: 100px;">
+                        <button class="btn btn-success" id="createTimerBtn">Add Timer</button>
+                    </div>
+                </div>
+                
+                <div class="timer-display" id="currentTimerDisplay">
+                    No active timer
+                </div>
+                
+                <!-- FIXED: This section is now properly referenced -->
+                <div class="active-timer-section hidden" id="activeTimerSection">
+                    <h3>Active Timer</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+                        <div>
+                            <strong id="activeTimerName">Timer Name</strong>
+                            <div id="activeTimerDuration" style="color: #7f8c8d;">5:00</div>
+                        </div>
+                        <div class="timer-status running" id="activeTimerStatus">Running</div>
+                    </div>
+                    <div class="timer-progress">
+                        <div class="timer-progress-bar" id="activeTimerProgress" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Timer List</label>
+                    <div id="timerTable">
+                        <!-- Timer rows will be added here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Settings</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+                        <div>
+                            <input type="checkbox" id="autoChain" checked>
+                            <label for="autoChain" style="display: inline; font-weight: normal; margin-left: 5px;">Auto-chain timers</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="enableNotifications" checked>
+                            <label for="enableNotifications" style="display: inline; font-weight: normal; margin-left: 5px;">Enable notifications</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="repeatSequence">
+                            <label for="repeatSequence" style="display: inline; font-weight: normal; margin-left: 5px;">Repeat sequence</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sound Effects -->
+    <audio id="clickSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="startSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="completeSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // =================== FIXED VERSION ===================
+        // MAIN ISSUES FIXED:
+        // 1. Timer table structure fixed (proper class names)
+        // 2. Drag and drop properly implemented
+        // 3. Active timer section now works correctly
+        // 4. All button functionality restored
+        // 5. Proper state management
+
+        // =================== DATA AND STATE ===================
+        let timers = JSON.parse(localStorage.getItem('appTimers')) || [];
+        let settings = JSON.parse(localStorage.getItem('timerSettings')) || {
+            mode: 'same',
+            sameDuration: 5,
+            autoChain: true,
+            notifications: true,
+            repeat: false,
+            bigClockMode: false
+        };
+        
+        let currentTimerIndex = -1;
+        let sequenceInterval = null;
+        let notificationPermission = false;
+        let sequenceRunning = false;
+        let activeTimerInterval = null;
+        let bigClockMode = settings.bigClockMode || false;
+        let isReorderMode = false;
+        let draggedItem = null;
+        
+        // =================== DOM ELEMENTS ===================
+        const timersList = document.getElementById('timersList');
+        const emptyState = document.getElementById('emptyState');
+        const addTimerBtn = document.getElementById('addTimerBtn');
+        const timerTable = document.getElementById('timerTable');
+        const currentTimerDisplay = document.getElementById('currentTimerDisplay');
+        const activeTimerSection = document.getElementById('activeTimerSection');
+        const activeTimerName = document.getElementById('activeTimerName');
+        const activeTimerDuration = document.getElementById('activeTimerDuration');
+        const activeTimerStatus = document.getElementById('activeTimerStatus');
+        const activeTimerProgress = document.getElementById('activeTimerProgress');
+        
+        const bigClockContainer = document.getElementById('bigClockContainer');
+        const bigClockDisplay = document.getElementById('bigClockDisplay');
+        const bigClockTitle = document.getElementById('bigClockTitle');
+        const bigClockPause = document.getElementById('bigClockPause');
+        const bigClockCancel = document.getElementById('bigClockCancel');
+        const minimizeClockBtn = document.getElementById('minimizeClockBtn');
+        const closeClockBtn = document.getElementById('closeClockBtn');
+        const bigClockToggle = document.getElementById('bigClockToggle');
+        
+        const reorderBtn = document.getElementById('reorderBtn');
+        const reorderText = document.getElementById('reorderText');
+        const reorderInstructions = document.getElementById('reorderInstructions');
+        
+        const sameTimeMode = document.getElementById('sameTimeMode');
+        const individualMode = document.getElementById('individualMode');
+        const sameTimeControl = document.getElementById('sameTimeControl');
+        const sameDurationInput = document.getElementById('sameDuration');
+        
+        const newTimerName = document.getElementById('newTimerName');
+        const newTimerDuration = document.getElementById('newTimerDuration');
+        const createTimerBtn = document.getElementById('createTimerBtn');
+        
+        const startSequenceBtn = document.getElementById('startSequenceBtn');
+        const pauseSequenceBtn = document.getElementById('pauseSequenceBtn');
+        const stopSequenceBtn = document.getElementById('stopSequenceBtn');
+        const resetAllBtn = document.getElementById('resetAllBtn');
+        
+        const autoChainCheckbox = document.getElementById('autoChain');
+        const notificationsCheckbox = document.getElementById('enableNotifications');
+        const repeatCheckbox = document.getElementById('repeatSequence');
+        
+        // =================== UTILITY FUNCTIONS ===================
+        function playSound(soundId) {
+            try {
+                const sound = document.getElementById(soundId);
+                if (sound) {
+                    sound.currentTime = 0;
+                    sound.play().catch(e => console.log("Sound play failed:", e));
+                }
+            } catch (e) {}
+        }
+        
+        function createConfetti() {
+            const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+        
+        function showNotification(message) {
+            if (settings.notifications && notificationPermission) {
+                new Notification("Timer Complete", {
+                    body: message,
+                    icon: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232196F3"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>')
+                });
+            } else if (settings.notifications) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 30px; height: 30px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: #e74c3c; font-size: 1.2rem;">⏰</span>
+                        </div>
+                        <div>
+                            <strong>Timer Complete!</strong><br>
+                            ${message}
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => notification.remove(), 5000);
+            }
+        }
+        
+        function saveState() {
+            localStorage.setItem('appTimers', JSON.stringify(timers));
+            
+            settings.sameDuration = parseInt(sameDurationInput.value) || 5;
+            settings.autoChain = autoChainCheckbox.checked;
+            settings.notifications = notificationsCheckbox.checked;
+            settings.repeat = repeatCheckbox.checked;
+            settings.bigClockMode = bigClockMode;
+            
+            localStorage.setItem('timerSettings', JSON.stringify(settings));
+        }
+        
+        // =================== TIMER MANAGEMENT ===================
+        function switchToSameMode() {
+            playSound('clickSound');
+            settings.mode = 'same';
+            sameTimeMode.classList.add('active');
+            individualMode.classList.remove('active');
+            sameTimeControl.classList.remove('hidden');
+            
+            const duration = parseInt(sameDurationInput.value) || 5;
+            timers.forEach(timer => {
+                timer.durationSeconds = duration * 60;
+                if (timer.status !== 'running') {
+                    timer.remainingSeconds = timer.durationSeconds;
+                }
+            });
+            
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function switchToIndividualMode() {
+            playSound('clickSound');
+            settings.mode = 'individual';
+            individualMode.classList.add('active');
+            sameTimeMode.classList.remove('active');
+            sameTimeControl.classList.add('hidden');
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function addTimer() {
+            playSound('clickSound');
+            const name = newTimerName.value.trim() || `Timer ${timers.length + 1}`;
+            let duration = parseInt(newTimerDuration.value) || 5;
+            
+            if (settings.mode === 'same') {
+                duration = parseInt(sameDurationInput.value) || 5;
+            }
+            
+            const newTimer = {
+                id: Date.now().toString(),
+                name: name,
+                durationSeconds: duration * 60,
+                remainingSeconds: duration * 60,
+                status: 'idle'
+            };
+            
+            timers.push(newTimer);
+            saveState();
+            
+            newTimerName.value = '';
+            if (settings.mode === 'individual') {
+                newTimerDuration.value = '';
+            }
+            
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function startSequence() {
+            playSound('startSound');
+            if (sequenceRunning) return;
+            
+            sequenceRunning = true;
+            startSequenceBtn.disabled = true;
+            pauseSequenceBtn.disabled = false;
+            stopSequenceBtn.disabled = false;
+            
+            const nextTimerIndex = timers.findIndex(t => t.status === 'idle' || t.status === 'paused');
+            
+            if (nextTimerIndex === -1) {
+                if (settings.repeat) {
+                    resetAllTimers();
+                    startSequence();
+                } else {
+                    alert('All timers are completed!');
+                    stopSequence();
+                }
+                return;
+            }
+            
+            currentTimerIndex = nextTimerIndex;
+            startTimer(timers[currentTimerIndex].id);
+        }
+        
+        function startTimer(timerId) {
+            const timer = timers.find(t => t.id === timerId);
+            if (!timer) return;
+            
+            // Stop any other running timer
+            timers.filter(t => t.status === 'running').forEach(t => {
+                t.status = 'idle';
+            });
+            
+            timer.status = 'running';
+            currentTimerIndex = timers.findIndex(t => t.id === timerId);
+            
+            updateActiveTimerDisplay(timer);
+            activeTimerSection.classList.remove('hidden');
+            
+            if (bigClockMode) {
+                showBigClock(timer);
+            }
+            
+            if (activeTimerInterval) {
+                clearInterval(activeTimerInterval);
+            }
+            
+            activeTimerInterval = setInterval(() => {
+                timer.remainingSeconds--;
+                
+                const progress = (timer.remainingSeconds / timer.durationSeconds) * 100;
+                activeTimerProgress.style.width = `${progress}%`;
+                
+                updateActiveTimerDisplay(timer);
+                updateBigClockDisplay(timer);
+                
+                if (timer.remainingSeconds <= 0) {
+                    timer.status = 'done';
+                    timer.remainingSeconds = 0;
+                    
+                    clearInterval(activeTimerInterval);
+                    activeTimerInterval = null;
+                    
+                    hideBigClock();
+                    
+                    // Play completion sound and show confetti
+                    playSound('completeSound');
+                    createConfetti();
+                    
+                    showNotification(`${timer.name} - Time's up!`);
+                    
+                    if (settings.autoChain) {
+                        setTimeout(() => {
+                            const nextTimer = timers.find(t => t.status === 'idle' || t.status === 'paused');
+                            if (nextTimer) {
+                                startTimer(nextTimer.id);
+                            } else if (settings.repeat) {
+                                resetAllTimers();
+                                startSequence();
+                            } else {
+                                activeTimerSection.classList.add('hidden');
+                                currentTimerDisplay.textContent = "Sequence Complete!";
+                                stopSequence();
+                            }
+                        }, 1000);
+                    }
+                }
+                
+                saveState();
+                renderTimersList();
+                renderTimerTable();
+            }, 1000);
+            
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function pauseTimer() {
+            playSound('clickSound');
+            if (currentTimerIndex === -1) return;
+            
+            const timer = timers[currentTimerIndex];
+            if (timer.status === 'running') {
+                timer.status = 'paused';
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+                
+                updateActiveTimerDisplay(timer);
+                updateBigClockDisplay(timer);
+                saveState();
+                renderTimersList();
+                renderTimerTable();
+            }
+        }
+        
+        function resumeTimer() {
+            playSound('clickSound');
+            if (currentTimerIndex === -1) return;
+            
+            const timer = timers[currentTimerIndex];
+            if (timer.status === 'paused') {
+                startTimer(timer.id);
+            }
+        }
+        
+        function stopSequence() {
+            playSound('clickSound');
+            sequenceRunning = false;
+            startSequenceBtn.disabled = false;
+            pauseSequenceBtn.disabled = true;
+            stopSequenceBtn.disabled = true;
+            
+            if (currentTimerIndex !== -1) {
+                const timer = timers[currentTimerIndex];
+                if (timer.status === 'running') {
+                    timer.status = 'idle';
+                }
+            }
+            
+            if (activeTimerInterval) {
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+            }
+            
+            currentTimerIndex = -1;
+            activeTimerSection.classList.add('hidden');
+            currentTimerDisplay.textContent = "Sequence Stopped";
+            
+            hideBigClock();
+            
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function resetAllTimers() {
+            playSound('clickSound');
+            timers.forEach(timer => {
+                timer.remainingSeconds = timer.durationSeconds;
+                timer.status = 'idle';
+            });
+            
+            if (activeTimerInterval) {
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+            }
+            
+            currentTimerIndex = -1;
+            sequenceRunning = false;
+            startSequenceBtn.disabled = false;
+            pauseSequenceBtn.disabled = true;
+            stopSequenceBtn.disabled = true;
+            activeTimerSection.classList.add('hidden');
+            currentTimerDisplay.textContent = "All timers reset";
+            
+            hideBigClock();
+            
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function cancelCurrentTimer() {
+            playSound('clickSound');
+            if (currentTimerIndex === -1) return;
+            
+            const timer = timers[currentTimerIndex];
+            if (confirm(`Cancel "${timer.name}" timer? This will reset it.`)) {
+                timer.remainingSeconds = timer.durationSeconds;
+                timer.status = 'idle';
+                
+                if (activeTimerInterval) {
+                    clearInterval(activeTimerInterval);
+                    activeTimerInterval = null;
+                }
+                
+                hideBigClock();
+                activeTimerSection.classList.add('hidden');
+                currentTimerDisplay.textContent = "Timer Cancelled";
+                
+                saveState();
+                renderTimersList();
+                renderTimerTable();
+            }
+        }
+        
+        function deleteTimer(timerId) {
+            playSound('clickSound');
+            const timer = timers.find(t => t.id === timerId);
+            if (!timer) return;
+            
+            if (timer.status === 'running') {
+                if (!confirm(`Timer "${timer.name}" is currently running. Are you sure you want to delete it?`)) {
+                    return;
+                }
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+                hideBigClock();
+            }
+            
+            timers = timers.filter(t => t.id !== timerId);
+            
+            // If we deleted the current timer, stop sequence
+            if (currentTimerIndex !== -1 && timers[currentTimerIndex] && timers[currentTimerIndex].id === timerId) {
+                stopSequence();
+            }
+            
+            saveState();
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function updateActiveTimerDisplay(timer) {
+            const minutes = Math.floor(timer.remainingSeconds / 60);
+            const seconds = timer.remainingSeconds % 60;
+            
+            activeTimerName.textContent = timer.name;
+            activeTimerDuration.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            activeTimerStatus.textContent = timer.status === 'running' ? 'Running' : 'Paused';
+            activeTimerStatus.className = `timer-status ${timer.status}`;
+            
+            currentTimerDisplay.textContent = `${timer.name}: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // =================== BIG CLOCK FUNCTIONS ===================
+        function toggleBigClockMode() {
+            playSound('clickSound');
+            bigClockMode = bigClockToggle.checked;
+            settings.bigClockMode = bigClockMode;
+            
+            if (bigClockMode) {
+                const runningTimer = timers.find(t => t.status === 'running');
+                if (runningTimer) {
+                    showBigClock(runningTimer);
+                }
+            } else {
+                hideBigClock();
+            }
+            
+            saveState();
+        }
+        
+        function showBigClock(timer) {
+            if (!bigClockMode) return;
+            
+            const minutes = Math.floor(timer.remainingSeconds / 60);
+            const seconds = timer.remainingSeconds % 60;
+            
+            bigClockTitle.textContent = timer.name;
+            bigClockDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timer.status === 'running') {
+                bigClockPause.textContent = 'Pause';
+            } else {
+                bigClockPause.textContent = 'Resume';
+            }
+            
+            bigClockContainer.style.display = 'flex';
+            bigClockContainer.classList.remove('minimized');
+            minimizeClockBtn.innerHTML = '─';
+            minimizeClockBtn.title = 'Minimize';
+        }
+        
+        function hideBigClock() {
+            bigClockContainer.style.display = 'none';
+        }
+        
+        function updateBigClockDisplay(timer) {
+            if (!bigClockMode || bigClockContainer.style.display === 'none') return;
+            
+            const minutes = Math.floor(timer.remainingSeconds / 60);
+            const seconds = timer.remainingSeconds % 60;
+            
+            bigClockDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timer.status === 'running') {
+                bigClockPause.textContent = 'Pause';
+            } else {
+                bigClockPause.textContent = 'Resume';
+            }
+        }
+        
+        function toggleMinimizeClock() {
+            playSound('clickSound');
+            if (bigClockContainer.classList.contains('minimized')) {
+                // Maximize
+                bigClockContainer.classList.remove('minimized');
+                minimizeClockBtn.innerHTML = '─';
+                minimizeClockBtn.title = 'Minimize';
+            } else {
+                // Minimize
+                bigClockContainer.classList.add('minimized');
+                minimizeClockBtn.innerHTML = '□';
+                minimizeClockBtn.title = 'Maximize';
+            }
+        }
+        
+        function closeClock() {
+            playSound('clickSound');
+            hideBigClock();
+        }
+        
+        // =================== DRAG AND DROP REORDER ===================
+        function toggleReorderMode() {
+            playSound('clickSound');
+            isReorderMode = !isReorderMode;
+            
+            if (isReorderMode) {
+                reorderText.textContent = 'Done';
+                reorderBtn.classList.remove('btn-primary');
+                reorderBtn.classList.add('btn-warning');
+                reorderInstructions.classList.remove('hidden');
+                enableDragAndDrop();
+            } else {
+                reorderText.textContent = 'Reorder';
+                reorderBtn.classList.remove('btn-warning');
+                reorderBtn.classList.add('btn-primary');
+                reorderInstructions.classList.add('hidden');
+                disableDragAndDrop();
+                saveState();
+            }
+            
+            renderTimersList();
+            renderTimerTable();
+        }
+        
+        function enableDragAndDrop() {
+            const timerItems = document.querySelectorAll('.timer-item, .timer-row');
+            
+            timerItems.forEach(item => {
+                item.setAttribute('draggable', 'true');
+                
+                // Add drag handle if not exists
+                if (!item.querySelector('.drag-handle')) {
+                    const dragHandle = document.createElement('div');
+                    dragHandle.className = 'drag-handle';
+                    dragHandle.innerHTML = '⋮⋮';
+                    dragHandle.title = 'Drag to reorder';
+                    item.appendChild(dragHandle);
+                }
+                
+                // Remove any existing listeners first
+                item.removeEventListener('dragstart', handleDragStart);
+                item.removeEventListener('dragover', handleDragOver);
+                item.removeEventListener('dragenter', handleDragEnter);
+                item.removeEventListener('dragleave', handleDragLeave);
+                item.removeEventListener('drop', handleDrop);
+                item.removeEventListener('dragend', handleDragEnd);
+                
+                // Add new listeners
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('dragenter', handleDragEnter);
+                item.addEventListener('dragleave', handleDragLeave);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+        }
+        
+        function disableDragAndDrop() {
+            const timerItems = document.querySelectorAll('.timer-item, .timer-row');
+            
+            timerItems.forEach(item => {
+                item.removeAttribute('draggable');
+                const dragHandle = item.querySelector('.drag-handle');
+                if (dragHandle) {
+                    dragHandle.remove();
+                }
+                
+                // Remove listeners
+                item.removeEventListener('dragstart', handleDragStart);
+                item.removeEventListener('dragover', handleDragOver);
+                item.removeEventListener('dragenter', handleDragEnter);
+                item.removeEventListener('dragleave', handleDragLeave);
+                item.removeEventListener('drop', handleDrop);
+                item.removeEventListener('dragend', handleDragEnd);
+            });
+        }
+        
+        function handleDragStart(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+            
+            setTimeout(() => {
+                this.style.opacity = '0.4';
+            }, 0);
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            return false;
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (this !== draggedItem) {
+                this.classList.add('drag-over');
+            }
+        }
+        
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (draggedItem !== this) {
+                // Get containers
+                const timersListContainer = document.getElementById('timersList');
+                const timerTableContainer = document.getElementById('timerTable');
+                
+                let allItems, draggedIndex, targetIndex;
+                
+                if (timersListContainer.contains(this)) {
+                    // Reordering in sidebar
+                    allItems = Array.from(timersListContainer.querySelectorAll('.timer-item'));
+                } else {
+                    // Reordering in main table
+                    allItems = Array.from(timerTableContainer.querySelectorAll('.timer-row'));
+                }
+                
+                draggedIndex = allItems.indexOf(draggedItem);
+                targetIndex = allItems.indexOf(this);
+                
+                if (draggedIndex !== -1 && targetIndex !== -1) {
+                    // Reorder in array
+                    const [movedTimer] = timers.splice(draggedIndex, 1);
+                    timers.splice(targetIndex, 0, movedTimer);
+                    
+                    // Reorder in DOM
+                    if (draggedIndex < targetIndex) {
+                        this.parentNode.insertBefore(draggedItem, this.nextSibling);
+                    } else {
+                        this.parentNode.insertBefore(draggedItem, this);
+                    }
+                }
+            }
+            
+            this.classList.remove('drag-over');
+            return false;
+        }
+        
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            this.classList.remove('drag-over');
+            this.style.opacity = '1';
+            
+            // Clean up all drag-over classes
+            document.querySelectorAll('.timer-item, .timer-row').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+            
+            draggedItem = null;
+        }
+        
+        // =================== RENDER FUNCTIONS ===================
+        function renderTimersList() {
+            if (timers.length === 0) {
+                emptyState.classList.remove('hidden');
+                timersList.innerHTML = '';
+                timersList.appendChild(emptyState);
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            timersList.innerHTML = '';
+            
+            timers.forEach((timer, index) => {
+                const minutes = Math.floor(timer.remainingSeconds / 60);
+                const seconds = timer.remainingSeconds % 60;
+                const totalMinutes = Math.floor(timer.durationSeconds / 60);
+                
+                const timerItem = document.createElement('div');
+                timerItem.className = `timer-item ${timer.status}`;
+                timerItem.style.animationDelay = `${index * 0.1}s`;
+                timerItem.setAttribute('data-id', timer.id);
+                
+                timerItem.innerHTML = `
+                    <h3>${timer.name} <span style="font-size: 0.9rem; color: #7f8c8d;">${totalMinutes}min</span></h3>
+                    <p>${minutes}:${seconds.toString().padStart(2, '0')} remaining • ${timer.status}</p>
+                    <div class="timer-progress">
+                        <div class="timer-progress-bar" style="width: ${(timer.remainingSeconds / timer.durationSeconds) * 100}%;"></div>
+                    </div>
+                    ${isReorderMode ? '<div class="drag-handle">⋮⋮</div>' : ''}
+                `;
+                
+                if (!isReorderMode) {
+                    timerItem.addEventListener('click', () => {
+                        playSound('clickSound');
+                        if (timer.status === 'running') {
+                            pauseTimer();
+                        } else if (timer.status === 'paused' || timer.status === 'idle') {
+                            startTimer(timer.id);
+                        }
+                    });
+                }
+                
+                timersList.appendChild(timerItem);
+            });
+            
+            if (isReorderMode) {
+                enableDragAndDrop();
+            }
+        }
+        
+        function renderTimerTable() {
+            timerTable.innerHTML = '';
+            
+            if (timers.length === 0) {
+                timerTable.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 20px;">No timers added yet</p>';
+                return;
+            }
+            
+            timers.forEach((timer, index) => {
+                const minutes = Math.floor(timer.remainingSeconds / 60);
+                const seconds = timer.remainingSeconds % 60;
+                const totalMinutes = Math.floor(timer.durationSeconds / 60);
+                
+                const timerRow = document.createElement('div');
+                timerRow.className = `timer-row ${timer.status}`;
+                timerRow.setAttribute('data-id', timer.id);
+                
+                timerRow.innerHTML = `
+                    <div class="timer-name">${timer.name}</div>
+                    <div class="timer-duration">${totalMinutes}:00 / ${minutes}:${seconds.toString().padStart(2, '0')}</div>
+                    <div class="timer-status ${timer.status}">${timer.status}</div>
+                    <div class="timer-actions">
+                        ${timer.status === 'running' 
+                            ? `<button class="btn btn-warning pause-timer-btn" data-id="${timer.id}">Pause</button>`
+                            : (timer.status === 'paused' || timer.status === 'idle')
+                            ? `<button class="btn btn-success start-timer-btn" data-id="${timer.id}">${timer.status === 'paused' ? 'Resume' : 'Start'}</button>`
+                            : ''
+                        }
+                        <button class="btn btn-danger delete-timer-btn" data-id="${timer.id}">Delete</button>
+                    </div>
+                    ${isReorderMode ? '<div class="drag-handle">⋮⋮</div>' : ''}
+                `;
+                
+                timerTable.appendChild(timerRow);
+            });
+            
+            // Add event listeners for buttons if not in reorder mode
+            if (!isReorderMode) {
+                document.querySelectorAll('.start-timer-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        playSound('clickSound');
+                        const timerId = e.target.getAttribute('data-id');
+                        startTimer(timerId);
+                    });
+                });
+                
+                document.querySelectorAll('.pause-timer-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        playSound('clickSound');
+                        const timerId = e.target.getAttribute('data-id');
+                        const timer = timers.find(t => t.id === timerId);
+                        if (timer && timer.status === 'running') {
+                            pauseTimer();
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.delete-timer-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        playSound('clickSound');
+                        const timerId = e.target.getAttribute('data-id');
+                        deleteTimer(timerId);
+                    });
+                });
+            }
+            
+            if (isReorderMode) {
+                enableDragAndDrop();
+            }
+        }
+        
+        // =================== INITIALIZATION ===================
+        function initApp() {
+            // Load settings
+            if (settings.mode === 'individual') {
+                switchToIndividualMode();
+            } else {
+                switchToSameMode();
+            }
+            
+            sameDurationInput.value = settings.sameDuration || 5;
+            autoChainCheckbox.checked = settings.autoChain !== false;
+            notificationsCheckbox.checked = settings.notifications !== false;
+            repeatCheckbox.checked = settings.repeat || false;
+            bigClockToggle.checked = settings.bigClockMode || false;
+            bigClockMode = settings.bigClockMode || false;
+            
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(permission => {
+                    notificationPermission = permission === 'granted';
+                });
+            } else if ('Notification' in window && Notification.permission === 'granted') {
+                notificationPermission = true;
+            }
+            
+            // Render timers
+            renderTimersList();
+            renderTimerTable();
+            
+            // Check if there's an active timer from previous session
+            const runningTimer = timers.find(t => t.status === 'running');
+            if (runningTimer) {
+                startTimer(runningTimer.id);
+                startSequenceBtn.disabled = true;
+                pauseSequenceBtn.disabled = false;
+                stopSequenceBtn.disabled = false;
+                sequenceRunning = true;
+            }
+        }
+        
+        // =================== EVENT LISTENERS ===================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize after intro animation
+            setTimeout(() => {
+                initApp();
+            }, 2500);
+        });
+        
+        addTimerBtn.addEventListener('click', addTimer);
+        createTimerBtn.addEventListener('click', addTimer);
+        
+        sameTimeMode.addEventListener('click', switchToSameMode);
+        individualMode.addEventListener('click', switchToIndividualMode);
+        
+        startSequenceBtn.addEventListener('click', startSequence);
+        pauseSequenceBtn.addEventListener('click', pauseTimer);
+        stopSequenceBtn.addEventListener('click', stopSequence);
+        resetAllBtn.addEventListener('click', resetAllTimers);
+        
+        reorderBtn.addEventListener('click', toggleReorderMode);
+        
+        minimizeClockBtn.addEventListener('click', toggleMinimizeClock);
+        closeClockBtn.addEventListener('click', closeClock);
+        
+        bigClockToggle.addEventListener('change', toggleBigClockMode);
+        
+        bigClockPause.addEventListener('click', () => {
+            playSound('clickSound');
+            if (currentTimerIndex !== -1) {
+                const timer = timers[currentTimerIndex];
+                if (timer.status === 'running') {
+                    pauseTimer();
+                } else if (timer.status === 'paused') {
+                    resumeTimer();
+                }
+            }
+        });
+        
+        bigClockCancel.addEventListener('click', cancelCurrentTimer);
+        
+        sameDurationInput.addEventListener('change', function() {
+            playSound('clickSound');
+            if (settings.mode === 'same') {
+                const duration = parseInt(this.value) || 5;
+                timers.forEach(timer => {
+                    timer.durationSeconds = duration * 60;
+                    if (timer.status !== 'running') {
+                        timer.remainingSeconds = timer.durationSeconds;
+                    }
+                });
+                saveState();
+                renderTimersList();
+                renderTimerTable();
+            }
+        });
+        
+        // Enter key support
+        newTimerName.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                playSound('clickSound');
+                addTimer();
+            }
+        });
+        
+        newTimerDuration.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                playSound('clickSound');
+                addTimer();
+            }
+        });
+        
+        // Prevent form submission on enter
+        document.addEventListener('keypress', function(e) {
+            if (e.target.tagName === 'INPUT' && e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+    </script>
+    <script>
+// Universal Hand Control - Permission ONLY on index.html or phone.html
+(function() {
+    if(window.handControlActive) return;
+    window.handControlActive = true;
+    
+    // ========== GLOBAL STATE ==========
+    let isEnabled = localStorage.getItem('handControlEnabled') === 'true';
+    let isCameraVisible = localStorage.getItem('handControlCamera') !== 'false';
+    let isHandVisible = localStorage.getItem('handControlHand') !== 'false';
+    let isCursorVisible = localStorage.getItem('handControlCursor') !== 'false';
+    let handStyle = localStorage.getItem('handControlStyle') || '3d';
+    let permissionAskedOnMain = localStorage.getItem('handControlPermissionAskedOnMain') === 'true';
+    
+    // ========== DETECT CURRENT PAGE ==========
+    const currentPath = window.location.pathname;
+    const currentPage = currentPath.split('/').pop();
+    const isMainPage = currentPage === 'index.html' || currentPage === 'phone.html' || currentPage === '';
+    const isOtherPage = !isMainPage;
+    
+    // ========== VARIABLES ==========
+    let scrollInterval = null;
+    let currentGesture = '';
+    let canvas, ctx;
+    let handsInstance = null;
+    let cameraInstance = null;
+    let popupVideo = null;
+    let isTrackingInitialized = false;
+    let lastHandX = 0;
+    let lastLandmarks = null;
+    let cursorElement = null;
+    let currentEmoji = '🖐️';
+    let permissionOverlay = null;
+    
+    const isPhonePage = currentPage === 'phone.html';
+    const isGamePage = currentPage === 'index.html' || window.location.href.includes('game');
+    
+    // ========== CREATE CURSOR EMOJI ==========
+    function createCursor() {
+        if(cursorElement) cursorElement.remove();
+        cursorElement = document.createElement('div');
+        cursorElement.id = 'handCursorEmoji';
+        cursorElement.style.cssText = `
+            position: fixed;
+            width: 35px;
+            height: 35px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 5px #3399ff);
+            transition: all 0.05s ease;
+            opacity: ${isCursorVisible && isEnabled ? '1' : '0'};
+        `;
+        cursorElement.innerHTML = currentEmoji;
+        document.body.appendChild(cursorElement);
+    }
+    
+    function updateCursorPosition(x, y) {
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.style.left = x + 'px';
+            cursorElement.style.top = y + 'px';
+        }
+    }
+    
+    function updateCursorEmoji(emoji) {
+        currentEmoji = emoji;
+        if(cursorElement && isCursorVisible && isEnabled) {
+            cursorElement.innerHTML = emoji;
+        }
+    }
+    
+    function toggleCursor(show) {
+        if(cursorElement) {
+            cursorElement.style.opacity = show && isEnabled ? '1' : '0';
+        }
+    }
+    
+    // ========== PERMISSION DIALOG (ONLY ON MAIN PAGES) ==========
+    function showPermissionDialog(onConfirm, onCancel) {
+        if (!isMainPage) {
+            showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            if(onCancel) onCancel();
+            return;
+        }
+        
+        if(permissionOverlay) return;
+        
+        permissionOverlay = document.createElement('div');
+        permissionOverlay.id = 'handPermissionOverlay';
+        permissionOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        `;
+        
+        permissionOverlay.innerHTML = `
+            <div style="background: linear-gradient(135deg, #0a0a2a, #1a0033); border-radius: 32px; padding: 30px; max-width: 400px; width: 85%; border: 2px solid #3399ff; text-align: center;">
+                <div style="font-size: 64px;">🖐️</div>
+                <h2 style="color: #3399ff;">Enable Hand Control?</h2>
+                <p style="color: #ccc; margin: 10px 0;">Control this website with hand gestures using your camera.</p>
+                <p style="color: #ffaa00; font-size: 11px;">Once enabled, works on all pages!</p>
+                <div style="background: rgba(51,153,255,0.1); border-radius: 16px; padding: 12px; text-align: left; margin: 15px 0;">
+                    <div style="margin: 5px 0;">✋ Point = Move cursor</div>
+                    <div style="margin: 5px 0;">🔫 Pinch = Click</div>
+                    <div style="margin: 5px 0;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="margin: 5px 0;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="margin: 5px 0;">🫲🫱 Swipe = Change Page</div>
+                    <div style="margin: 5px 0;">🤘 Horns = Tilt Game</div>
+                    <div style="margin: 5px 0;">✊ Fist = Stop</div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button id="permEnableBtn" style="flex: 1; background: linear-gradient(135deg, #3399ff, #00ccff); border: none; padding: 12px; border-radius: 30px; color: white; font-weight: bold; cursor: pointer;">✅ Enable</button>
+                    <button id="permDisableBtn" style="flex: 1; background: rgba(255,255,255,0.1); border: 1px solid #ff4444; padding: 12px; border-radius: 30px; color: #ff4444; font-weight: bold; cursor: pointer;">❌ No</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(permissionOverlay);
+        
+        document.getElementById('permEnableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'true');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            localStorage.setItem('handControlCamera', 'true');
+            localStorage.setItem('handControlHand', 'true');
+            localStorage.setItem('handControlCursor', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            isEnabled = true;
+            isCameraVisible = true;
+            isHandVisible = true;
+            isCursorVisible = true;
+            toggleCursor(true);
+            startHandTracking();
+            if(onConfirm) onConfirm();
+            showToast('✅ Hand Control Enabled! Works on all pages now', 3000);
+        };
+        
+        document.getElementById('permDisableBtn').onclick = () => {
+            localStorage.setItem('handControlEnabled', 'false');
+            localStorage.setItem('handControlPermissionAskedOnMain', 'true');
+            permissionOverlay.remove();
+            permissionOverlay = null;
+            if(onCancel) onCancel();
+            showToast('❌ Hand Control Disabled', 2000);
+        };
+    }
+    
+    // ========== CREATE CONTROL PANEL ==========
+    const controlPanel = document.createElement('div');
+    controlPanel.id = 'handControlPanel';
+    controlPanel.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 320px;
+        background: rgba(0,0,0,0.92);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        z-index: 1000001;
+        border: 1px solid #3399ff;
+        font-family: 'Segoe UI', sans-serif;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    `;
+    
+    controlPanel.innerHTML = `
+        <div style="background: linear-gradient(135deg, #3399ff, #00ccff); padding: 12px 15px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: white; font-weight: bold;">✋ Hand Gesture Controls</span>
+            <div>
+                <span id="minimizePanelBtn" style="color: white; cursor: pointer; margin-right: 12px;">−</span>
+                <span id="closePanelBtn" style="color: white; cursor: pointer;">✕</span>
+            </div>
+        </div>
+        <div id="panelContent" style="padding: 15px;">
+            <div style="text-align: center; margin-bottom: 15px; padding: 10px; background: rgba(51,153,255,0.1); border-radius: 15px;">
+                <div style="font-size: 48px;" id="gestureEmoji">${isEnabled ? '🔫' : '🖐️'}</div>
+                <div style="color: #3399ff; font-size: 12px; font-weight: bold;" id="gestureName">${isEnabled ? 'Hand Control ON' : 'Hand Control OFF'}</div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <div style="font-size: 11px; color: #aaa; margin-bottom: 8px;">✋ GESTURES</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div style="font-size: 12px;">✋ Point = Move</div>
+                    <div style="font-size: 12px;">🔫 Pinch = Click</div>
+                    <div style="font-size: 12px;">✌️ 2 Fingers = Scroll ↓</div>
+                    <div style="font-size: 12px;">🖖 3 Fingers = Scroll ↑</div>
+                    <div style="font-size: 12px;">✊ Fist = Stop</div>
+                    <div style="font-size: 12px;">🫲🫱 Swipe = Change Page</div>
+                    <div style="font-size: 12px;">🤘 Horns = Tilt Mode</div>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">📹 Camera</span>
+                    <button id="toggleCameraPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCameraVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🖐️ 3D Hand</span>
+                    <button id="toggleHandPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isHandVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">✨ Cursor Emoji</span>
+                    <button id="toggleCursorPanelBtn" style="background: rgba(51,153,255,0.3); border: none; padding: 4px 12px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">${isCursorVisible ? 'Hide' : 'Show'}</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #aaa;">🎨 Hand Style</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="style3dBtn" style="background: ${handStyle === '3d' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">3D</button>
+                        <button id="styleGlowBtn" style="background: ${handStyle === 'glow' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Glow</button>
+                        <button id="styleWireBtn" style="background: ${handStyle === 'wire' ? '#3399ff' : 'rgba(51,153,255,0.3)'}; border: none; padding: 4px 10px; border-radius: 15px; color: white; font-size: 10px; cursor: pointer;">Wire</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="disableControlPanelBtn" style="width: 100%; margin-top: 15px; background: linear-gradient(135deg, #ff4444, #cc0000); border: none; padding: 10px; border-radius: 25px; color: white; font-size: 12px; font-weight: bold; cursor: pointer;">
+                Disable Hand Control
+            </button>
+        </div>
+    `;
+    document.body.appendChild(controlPanel);
+    
+    // ========== CREATE TOGGLE BUTTON ==========
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 55px;
+        height: 55px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000002;
+        cursor: pointer;
+        border: 2px solid ${isEnabled ? '#00ff88' : '#3399ff'};
+        font-size: 28px;
+        transition: all 0.3s;
+    `;
+    toggleBtn.innerHTML = isEnabled ? '🔫' : '🖐️';
+    toggleBtn.title = isEnabled ? "Hand Control ON - Click to disable" : "Hand Control OFF - Click to enable";
+    document.body.appendChild(toggleBtn);
+    
+    // ========== CREATE CAMERA POPUP ==========
+    const cameraPopup = document.createElement('div');
+    cameraPopup.style.cssText = `
+        position: fixed;
+        bottom: 150px;
+        right: 20px;
+        width: 180px;
+        height: 135px;
+        border-radius: 12px;
+        border: 2px solid #3399ff;
+        background: #000;
+        z-index: 999999;
+        overflow: hidden;
+        display: ${isCameraVisible && isEnabled ? 'block' : 'none'};
+        cursor: grab;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    `;
+    
+    const dragHeader = document.createElement('div');
+    dragHeader.style.cssText = `position:absolute;top:0;left:0;right:0;height:22px;background:#3399ff;cursor:grab;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;`;
+    dragHeader.innerHTML = '📹 DRAG ME';
+    cameraPopup.appendChild(dragHeader);
+    
+    popupVideo = document.createElement('video');
+    popupVideo.autoplay = true;
+    popupVideo.muted = true;
+    popupVideo.style.cssText = `width:100%;height:calc(100% - 22px);object-fit:cover;transform:scaleX(-1);position:absolute;top:22px;left:0;`;
+    cameraPopup.appendChild(popupVideo);
+    document.body.appendChild(cameraPopup);
+    
+    // ========== CREATE CANVAS FOR 3D HAND ==========
+    canvas = document.createElement('canvas');
+    canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999998;display:${isHandVisible && isEnabled ? 'block' : 'none'};`;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    ctx = canvas.getContext('2d');
+    
+    // ========== DRAG CAMERA ==========
+    let isDragging = false;
+    let dragOffsetX, dragOffsetY;
+    
+    dragHeader.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragOffsetX = e.clientX - cameraPopup.offsetLeft;
+        dragOffsetY = e.clientY - cameraPopup.offsetTop;
+        e.preventDefault();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if(isDragging) {
+            let newLeft = e.clientX - dragOffsetX;
+            let newTop = e.clientY - dragOffsetY;
+            newLeft = Math.max(0, Math.min(window.innerWidth - cameraPopup.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - cameraPopup.offsetHeight, newTop));
+            cameraPopup.style.left = newLeft + 'px';
+            cameraPopup.style.top = newTop + 'px';
+            cameraPopup.style.right = 'auto';
+            cameraPopup.style.bottom = 'auto';
+        }
+    });
+    
+    document.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    
+    // ========== DRAW HAND STYLES ==========
+    function drawHand3D(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    const perpX = Math.sin(angle) * 7;
+                    const perpY = -Math.cos(angle) * 7;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x - perpX, p1.y - perpY);
+                    ctx.lineTo(p1.x + perpX, p1.y + perpY);
+                    ctx.lineTo(p2.x + perpX, p2.y + perpY);
+                    ctx.lineTo(p2.x - perpX, p2.y - perpY);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(51,153,255,0.7)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(100,200,255,0.8)';
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = 'rgba(51,153,255,0.8)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(p.x - 1, p.y - 1, 2, 0, 2 * Math.PI);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHandGlow(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#3399ff';
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#00ccff';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#00ccff';
+                ctx.fill();
+            }
+        }
+        ctx.shadowBlur = 0;
+    }
+    
+    function drawHandWire(landmarks) {
+        if(!landmarks) return;
+        const lm = landmarks.map(p => ({ x: (1 - p.x) * canvas.width, y: p.y * canvas.height }));
+        
+        const fingers = [[0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20]];
+        for(let finger of fingers) {
+            for(let i = 0; i < finger.length - 1; i++) {
+                const p1 = lm[finger[i]];
+                const p2 = lm[finger[i+1]];
+                if(p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = '#3399ff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < lm.length; i++) {
+            const p = lm[i];
+            if(p) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI);
+                ctx.fillStyle = '#3399ff';
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawHand() {
+        if(!lastLandmarks || !isHandVisible) return;
+        if(handStyle === '3d') drawHand3D(lastLandmarks);
+        else if(handStyle === 'glow') drawHandGlow(lastLandmarks);
+        else drawHandWire(lastLandmarks);
+    }
+    
+    // ========== CLICK SIMULATION ==========
+    function simulateClick(element, x, y) {
+        if(!element) return;
+        try {
+            element.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: x, clientY: y}));
+            if(typeof element.click === 'function') element.click();
+            ctx.fillStyle = 'rgba(51,153,255,0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(() => ctx.clearRect(0, 0, canvas.width, canvas.height), 100);
+        } catch(e) {}
+    }
+    
+    // ========== SCROLL FUNCTIONS ==========
+    function stopScroll() { if(scrollInterval) clearInterval(scrollInterval); scrollInterval = null; }
+    function startVerticalScroll(d) { stopScroll(); scrollInterval = setInterval(() => window.scrollBy({top: d, behavior: 'smooth'}), 16); }
+    
+    // ========== PAGE SWIPE ==========
+    let lastSwipeTime = 0;
+    function handlePageSwipe(direction) {
+        if(!isPhonePage) return;
+        const swipeContainer = document.getElementById('swipeContainer');
+        if(swipeContainer) {
+            const currentScroll = swipeContainer.scrollLeft;
+            const pageWidth = swipeContainer.clientWidth;
+            const currentPage = Math.round(currentScroll / pageWidth);
+            if(direction === 'left' && currentPage < 1) {
+                swipeContainer.scrollTo({ left: (currentPage + 1) * pageWidth, behavior: 'smooth' });
+                showToast('➡️ Next page', 500);
+            } else if(direction === 'right' && currentPage > 0) {
+                swipeContainer.scrollTo({ left: (currentPage - 1) * pageWidth, behavior: 'smooth' });
+                showToast('⬅️ Previous page', 500);
+            }
+        }
+    }
+    
+    // ========== GAME TILT ==========
+    function handleGameTilt(tiltX, tiltY) {
+        if(!isGamePage) return;
+        const tiltEvent = new CustomEvent('handTilt', { detail: { x: tiltX, y: tiltY } });
+        window.dispatchEvent(tiltEvent);
+        if(window.updateShooterTilt) window.updateShooterTilt(tiltX);
+    }
+    
+    // ========== TOAST ==========
+    function showToast(msg, duration = 2000) {
+        const existing = document.querySelector('.hand-toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'hand-toast';
+        toast.style.cssText = `position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);backdrop-filter:blur(20px);padding:8px 20px;border-radius:30px;color:white;font-size:12px;z-index:1000003;white-space:nowrap;`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+    
+    // ========== UPDATE UI ==========
+    function updateGestureUI(emoji, name) {
+        const emojiEl = document.getElementById('gestureEmoji');
+        const nameEl = document.getElementById('gestureName');
+        if(emojiEl) emojiEl.innerHTML = emoji;
+        if(nameEl) nameEl.innerHTML = name;
+        toggleBtn.innerHTML = emoji;
+        updateCursorEmoji(emoji);
+    }
+    
+    // ========== START TRACKING ==========
+    async function startHandTracking() {
+        if(isTrackingInitialized) return;
+        isTrackingInitialized = true;
+        
+        if(!window.Hands) {
+            showToast('🖐️ Loading hand tracking...', 1000);
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js'; s.onload = r; document.head.appendChild(s); });
+            await new Promise((r) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js'; s.onload = r; document.head.appendChild(s); });
+        }
+        
+        if(!window.Hands) {
+            showToast('❌ Failed to load hand tracking', 3000);
+            return;
+        }
+        
+        handsInstance = new Hands({ locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + f });
+        handsInstance.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        
+        let lastPinch = false, lastClickTime = 0;
+        const COOLDOWN = 300;
+        
+        handsInstance.onResults((r) => {
+            if(!isEnabled) return;
+            if(r.multiHandLandmarks && r.multiHandLandmarks[0]) {
+                const lm = r.multiHandLandmarks[0];
+                lastLandmarks = r.multiHandLandmarks[0];
+                const idx = lm[8], thumb = lm[4], idxMcp = lm[5], mid = lm[12], midMcp = lm[9], ring = lm[16], ringMcp = lm[13], pinky = lm[20], wrist = lm[0];
+                
+                if(isHandVisible) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    drawHand();
+                }
+                
+                let clickX = Math.min(window.innerWidth-10, Math.max(10, (1 - idx.x) * window.innerWidth));
+                let clickY = Math.min(window.innerHeight-10, Math.max(10, idx.y * window.innerHeight));
+                
+                updateCursorPosition(clickX, clickY);
+                
+                let indexUp = idx.y < idxMcp.y;
+                let middleUp = mid.y < midMcp.y;
+                let ringUp = ring.y < ringMcp.y;
+                let pinkyUp = pinky.y < midMcp.y;
+                let fingersUp = (indexUp?1:0) + (middleUp?1:0) + (ringUp?1:0) + (pinkyUp?1:0);
+                let isPinch = Math.hypot(thumb.x - idx.x, thumb.y - idx.y) < 0.045;
+                let isHorns = indexUp && pinkyUp && !middleUp && !ringUp;
+                
+                let handX = idx.x;
+                let handSpeed = Math.abs(handX - lastHandX);
+                let isSwipe = handSpeed > 0.03 && fingersUp === 2;
+                lastHandX = handX;
+                
+                let tiltX = wrist.x - idx.x;
+                let tiltY = wrist.y - idx.y;
+                
+                let emoji = '🖐️';
+                let name = 'No gesture';
+                
+                if(isPinch) { emoji = '🔫'; name = 'Pinch - Click'; }
+                else if(isHorns) { emoji = '🤘'; name = 'Horns - Tilt Mode'; handleGameTilt(tiltX, tiltY); }
+                else if(isSwipe && (Date.now() - lastSwipeTime) > 500) {
+                    lastSwipeTime = Date.now();
+                    if(handX < lastHandX - 0.02) { emoji = '🫲'; name = 'Swipe Left'; handlePageSwipe('left'); }
+                    else if(handX > lastHandX + 0.02) { emoji = '🫱'; name = 'Swipe Right'; handlePageSwipe('right'); }
+                }
+                else if(fingersUp === 1 && indexUp) { emoji = '✋'; name = 'Point - Move cursor'; }
+                else if(fingersUp === 2 && indexUp && middleUp) { emoji = '✌️'; name = 'Two Fingers - Scroll Down'; }
+                else if(fingersUp >= 3 && indexUp && middleUp && ringUp) { emoji = '🖖'; name = 'Three Fingers - Scroll Up'; }
+                else if(fingersUp === 0) { emoji = '✊'; name = 'Fist - Stop'; }
+                
+                updateGestureUI(emoji, name);
+                
+                if(isPinch && !lastPinch && (Date.now() - lastClickTime) > COOLDOWN) {
+                    lastClickTime = Date.now();
+                    let elements = document.elementsFromPoint(clickX, clickY);
+                    for(let el of elements) {
+                        if(el !== canvas && el !== cameraPopup && el !== toggleBtn && el !== controlPanel && el !== cursorElement) {
+                            simulateClick(el, clickX, clickY);
+                            break;
+                        }
+                    }
+                }
+                
+                if(emoji === '✌️' && currentGesture !== 'TWO') { stopScroll(); startVerticalScroll(30); currentGesture = 'TWO'; }
+                else if(emoji === '🖖' && currentGesture !== 'THREE') { stopScroll(); startVerticalScroll(-30); currentGesture = 'THREE'; }
+                else if(emoji === '✊' && currentGesture !== 'FIST') { stopScroll(); currentGesture = 'FIST'; }
+                else if(emoji === '✋' && currentGesture !== 'POINT') { stopScroll(); currentGesture = 'POINT'; }
+                
+                lastPinch = isPinch;
+            } else {
+                if(ctx && isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stopScroll(); currentGesture = '';
+                updateGestureUI('🖐️', 'No hand detected');
+                updateCursorPosition(-100, -100);
+            }
+        });
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            popupVideo.srcObject = stream;
+            cameraInstance = new Camera(popupVideo, {
+                onFrame: async () => { if(handsInstance && popupVideo.readyState >= 2 && isEnabled) await handsInstance.send({ image: popupVideo }); },
+                width: 640, height: 480
+            });
+            cameraInstance.start();
+            showToast('✅ Hand tracking active! Wave your hand', 3000);
+        } catch(e) { 
+            showToast('❌ Camera access denied. Please allow camera', 3000);
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+        }
+    }
+    
+    // ========== CREATE CURSOR ==========
+    createCursor();
+    
+    // ========== PANEL CONTROLS ==========
+    let panelMinimized = false;
+    
+    document.getElementById('minimizePanelBtn')?.addEventListener('click', () => {
+        const content = document.getElementById('panelContent');
+        if(panelMinimized) {
+            content.style.display = 'block';
+            document.getElementById('minimizePanelBtn').innerHTML = '−';
+            panelMinimized = false;
+        } else {
+            content.style.display = 'none';
+            document.getElementById('minimizePanelBtn').innerHTML = '+';
+            panelMinimized = true;
+        }
+    });
+    
+    document.getElementById('closePanelBtn')?.addEventListener('click', () => { controlPanel.style.display = 'none'; });
+    
+    // ========== TOGGLE BUTTON CLICK ==========
+    toggleBtn.addEventListener('click', () => {
+        if(isEnabled) {
+            // Disable hand control
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Hand Control Disabled', 1500);
+        } else {
+            // Enable - Only show permission if on main page, else show message
+            if(isMainPage) {
+                showPermissionDialog(() => {
+                    toggleBtn.style.border = '2px solid #00ff88';
+                    toggleBtn.innerHTML = '🔫';
+                });
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 3000);
+            }
+        }
+    });
+    
+    // Right-click to show panel (only if enabled)
+    toggleBtn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if(isEnabled) {
+            controlPanel.style.display = controlPanel.style.display === 'none' ? 'block' : 'none';
+        } else {
+            if(isMainPage) {
+                showToast('⚠️ Enable Hand Control first to access settings', 2000);
+            } else {
+                showToast('⚠️ Please enable Hand Control from the Home or Phone page first', 2000);
+            }
+        }
+    });
+    
+    // Panel buttons
+    document.getElementById('toggleCameraPanelBtn')?.addEventListener('click', () => {
+        isCameraVisible = !isCameraVisible;
+        localStorage.setItem('handControlCamera', isCameraVisible);
+        cameraPopup.style.display = (isCameraVisible && isEnabled) ? 'block' : 'none';
+        document.getElementById('toggleCameraPanelBtn').textContent = isCameraVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleHandPanelBtn')?.addEventListener('click', () => {
+        isHandVisible = !isHandVisible;
+        localStorage.setItem('handControlHand', isHandVisible);
+        canvas.style.display = (isHandVisible && isEnabled) ? 'block' : 'none';
+        if(!isHandVisible) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('toggleHandPanelBtn').textContent = isHandVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('toggleCursorPanelBtn')?.addEventListener('click', () => {
+        isCursorVisible = !isCursorVisible;
+        localStorage.setItem('handControlCursor', isCursorVisible);
+        toggleCursor(isCursorVisible);
+        document.getElementById('toggleCursorPanelBtn').textContent = isCursorVisible ? 'Hide' : 'Show';
+    });
+    
+    document.getElementById('style3dBtn')?.addEventListener('click', () => {
+        handStyle = '3d'; localStorage.setItem('handControlStyle', '3d');
+        document.getElementById('style3dBtn').style.background = '#3399ff';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('3D Hand Style', 1000);
+    });
+    
+    document.getElementById('styleGlowBtn')?.addEventListener('click', () => {
+        handStyle = 'glow'; localStorage.setItem('handControlStyle', 'glow');
+        document.getElementById('styleGlowBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleWireBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Glow Hand Style', 1000);
+    });
+    
+    document.getElementById('styleWireBtn')?.addEventListener('click', () => {
+        handStyle = 'wire'; localStorage.setItem('handControlStyle', 'wire');
+        document.getElementById('styleWireBtn').style.background = '#3399ff';
+        document.getElementById('style3dBtn').style.background = 'rgba(51,153,255,0.3)';
+        document.getElementById('styleGlowBtn').style.background = 'rgba(51,153,255,0.3)';
+        showToast('Wire Hand Style', 1000);
+    });
+    
+    document.getElementById('disableControlPanelBtn')?.addEventListener('click', () => {
+        isEnabled = false;
+        localStorage.setItem('handControlEnabled', 'false');
+        cameraPopup.style.display = 'none';
+        canvas.style.display = 'none';
+        toggleCursor(false);
+        toggleBtn.style.border = '2px solid #3399ff';
+        toggleBtn.innerHTML = '🖐️';
+        stopScroll();
+        controlPanel.style.display = 'none';
+        showToast('🔴 Hand Control Disabled', 1500);
+    });
+    
+    // ========== INITIALIZE ==========
+    // If already enabled, start tracking
+    if(isEnabled && !isTrackingInitialized) {
+        startHandTracking();
+        if(isCameraVisible) cameraPopup.style.display = 'block';
+        if(isHandVisible) canvas.style.display = 'block';
+        if(isCursorVisible) toggleCursor(true);
+        toggleBtn.style.border = '2px solid #00ff88';
+        toggleBtn.innerHTML = '🔫';
+    }
+    
+    // ESC to disable
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape' && isEnabled) {
+            isEnabled = false;
+            localStorage.setItem('handControlEnabled', 'false');
+            cameraPopup.style.display = 'none';
+            canvas.style.display = 'none';
+            toggleCursor(false);
+            toggleBtn.style.border = '2px solid #3399ff';
+            toggleBtn.innerHTML = '🖐️';
+            stopScroll();
+            showToast('🔴 Disabled (ESC)', 1500);
+        }
+    });
+    
+    window.updateShooterTilt = function(tiltX) {
+        const shooterGame = document.querySelector('#shooterCanvas');
+        if(shooterGame && window.updateShooterWithTilt) {
+            window.updateShooterWithTilt(tiltX * 10);
+        }
+    };
+    
+    // Log status
+    if(isMainPage) {
+        console.log('Hand Control Ready - Click the button to enable (Main Page)');
+    } else {
+        console.log('Hand Control Ready - Enable from Home/Phone page first');
+    }
+})();
+</script>
+</body>
+</html>
